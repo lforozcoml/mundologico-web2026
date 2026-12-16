@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { obtenerEstadoDemo } from "@/lib/demo-estado";
-import { leerMapaCodigos, resolverCodigo } from "@/lib/saludo-codigos";
+import { resolverEmpresaSaludo } from "@/lib/saludo-resolver";
 import { log } from "@/lib/log";
 import { CALENDARIO_URL } from "@/content/data/site";
 import { EMPRESA_GENERICA, RUTA_SALUDO, conEmpresa, textosSaludo as tx } from "@/content/data/saludo-navidad";
@@ -26,12 +26,9 @@ function agentId(): string | null {
   return id && AGENT_ID_RE.test(id) ? id : null;
 }
 
-/** Empresa del código, sin poner nunca el código en los logs. */
-function empresaDe(t: string | undefined): { codigo: string | null; empresa: string | null } {
-  const { mapa, descartadas, jsonInvalido } = leerMapaCodigos(process.env.SALUDO_CODIGOS);
-  if (jsonInvalido) log.error("saludo_codigos_json_invalido");
-  if (descartadas > 0) log.warn("saludo_codigos_descartados", { descartadas });
-  const r = resolverCodigo(t, mapa);
+/** Empresa del código (SALUDO_CODIGOS o Airtable), sin poner nunca el código en los logs. */
+async function empresaDe(t: string | undefined): Promise<{ codigo: string | null; empresa: string | null }> {
+  const r = await resolverEmpresaSaludo(t);
   if (r.tipo === "invalido") log.warn("saludo_codigo_invalido");
   return r.tipo === "valido" ? { codigo: r.codigo, empresa: r.empresa } : { codigo: null, empresa: null };
 }
@@ -46,7 +43,7 @@ const BOTON_PRIMARIO =
   "flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-mundo-blue px-6 text-center text-lg font-bold text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 export default async function SaludoPage({ searchParams }: Props) {
-  const { codigo, empresa } = empresaDe(primero((await searchParams).t));
+  const { codigo, empresa } = await empresaDe(primero((await searchParams).t));
   const titulo = empresa ? conEmpresa(tx.titulo, empresa) : tx.tituloGenerico;
   const agente = agentId();
   // Bandera propia (MAKE_SALUDO_ESTADO_URL) para prender el saludo sin prender el demo de Federico.

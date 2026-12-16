@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { log, motivoError } from "@/lib/log";
-import { leerMapaCodigos, resolverCodigo } from "@/lib/saludo-codigos";
+import { resolverEmpresaSaludo } from "@/lib/saludo-resolver";
 import { VERSION_AVISO_SALUDO } from "@/content/data/saludo-navidad";
 
 /**
@@ -11,7 +11,7 @@ import { VERSION_AVISO_SALUDO } from "@/content/data/saludo-navidad";
  * Falla cerrado: si no se puede registrar, el cliente no carga el widget. Sin prueba
  * de autorización no se graba ninguna conversación.
  *
- * No se guarda la IP. La empresa sale del mapa del servidor, nunca del cliente.
+ * No se guarda la IP. La empresa sale del servidor (SALUDO_CODIGOS o Airtable), nunca del cliente.
  */
 
 const MAKE_TIMEOUT_MS = 8000;
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
   const datos = validar(body);
   if (!datos) return NextResponse.json({ error: "Cuerpo inválido" }, { status: 422 });
 
-  const resolucion = resolverCodigo(datos.t, leerMapaCodigos(process.env.SALUDO_CODIGOS).mapa);
+  const resolucion = await resolverEmpresaSaludo(datos.t);
   const valido = resolucion.tipo === "valido";
   const payload = {
     tipo: "saludo_navidad_autorizacion",

@@ -51,6 +51,9 @@ export default defineConfig({
         SALUDO_CODIGOS: '{"k7f3q2ab":"Empresa Prueba"}',
         MAKE_SALUDO_WEBHOOK_URL: `${SIMULADOS_URL}/make-saludo`,
         MAKE_SALUDO_ESTADO_URL: `${SIMULADOS_URL}/saludo-estado`,
+        // Códigos del saludo en Airtable: el simulado solo conoce m4r9t2qx5w.
+        AIRTABLE_SALUDO_TOKEN: "token-airtable-de-prueba",
+        AIRTABLE_SALUDO_API_URL: SIMULADOS_URL,
       },
       // Nunca reutilizar un servidor ya abierto: no tendría estas variables y enviaría leads reales.
       reuseExistingServer: false,

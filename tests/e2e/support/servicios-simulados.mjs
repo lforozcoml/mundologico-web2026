@@ -9,6 +9,7 @@
 //   GET  /demo-estado             bandera del demo de voz; POST /__demo-estado {status, cuerpo, demoraMs} la cambia
 //   POST /make-saludo             autorizaciones del saludo; GET /__saludo las lista, POST /__saludo-falla {falla} hace que respondan 500
 //   GET  /saludo-estado           bandera propia del saludo; POST /__saludo-estado {enabled} la cambia
+//   GET  /v0/:base/:tabla         búsqueda de Airtable "Saludo · Códigos": responde solo el código activo m4r9t2qx5w (token "token-airtable-de-prueba")
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 3101);
@@ -66,6 +67,12 @@ createServer(async (req, res) => {
   if (req.method === "POST" && url.pathname === "/__saludo-estado") {
     saludoEstado = JSON.parse(texto).enabled === true;
     return json(res, 200, { ok: true });
+  }
+  if (req.method === "GET" && url.pathname.startsWith("/v0/")) {
+    if (req.headers.authorization !== "Bearer token-airtable-de-prueba") return json(res, 401, { error: "AUTHENTICATION_REQUIRED" });
+    const formula = url.searchParams.get("filterByFormula") ?? "";
+    const records = formula.includes("'m4r9t2qx5w'") ? [{ id: "recPrueba", fields: { fldzALSJpwlYOac2g: "Empresa Airtable" } }] : [];
+    return json(res, 200, { records });
   }
   if (req.method === "GET" && url.pathname === "/saludo-estado") return json(res, 200, { enabled: saludoEstado });
   if (req.method === "POST" && url.pathname === "/make-saludo") {

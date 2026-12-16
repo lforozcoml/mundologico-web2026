@@ -65,3 +65,18 @@ export function resolverCodigo(t: unknown, mapa: MapaCodigos): ResolucionCodigo 
   const empresa = mapa.get(t);
   return empresa ? { tipo: "valido", codigo: t, empresa } : { tipo: "invalido" };
 }
+
+/**
+ * Igual que resolverCodigo, pero si el código no está en el mapa fijo lo busca afuera
+ * (Airtable). `buscar` devuelve el valor crudo de Empresa; aquí se valida igual que el mapa.
+ */
+export async function resolverCodigoConRespaldo(
+  t: unknown,
+  mapa: MapaCodigos,
+  buscar: (codigo: string) => Promise<unknown>,
+): Promise<ResolucionCodigo> {
+  const r = resolverCodigo(t, mapa);
+  if (r.tipo !== "invalido" || typeof t !== "string" || !CODIGO_RE.test(t)) return r;
+  const empresa = empresaValida(await buscar(t));
+  return empresa ? { tipo: "valido", codigo: t, empresa } : { tipo: "invalido" };
+}

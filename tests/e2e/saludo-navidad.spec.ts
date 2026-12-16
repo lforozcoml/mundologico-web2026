@@ -87,6 +87,17 @@ test("con código válido: empresa en título y transcripción, noindex, sin scr
   expect(await eventos(page, "saludo_vista")).toEqual([{ event: "saludo_vista" }]);
 });
 
+test("código que no está en SALUDO_CODIGOS se busca en Airtable", async ({ page }) => {
+  await simularElevenLabs(page);
+  const antes = (await autorizaciones(page)).length;
+  await page.goto(`${RUTA_SALUDO}?t=m4r9t2qx5w`);
+  await expect(page.locator("h1")).toHaveText("¡Feliz Navidad, equipo de Empresa Airtable!");
+  await page.getByRole("button", { name: TX.escuchar }).click();
+  await expect(page.getByRole("button", { name: TX.terminar })).toBeVisible();
+  const nuevas = (await autorizaciones(page)).slice(antes);
+  expect(nuevas[0]?.cuerpo).toMatchObject({ codigo: "m4r9t2qx5w", empresa: "Empresa Airtable" });
+});
+
 test("sin código o con código inventado: saludo genérico", async ({ page }) => {
   for (const q of ["", "?t=zzzzzzzz", "?t=<script>"]) {
     await page.goto(`${RUTA_SALUDO}${q}`);
