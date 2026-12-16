@@ -84,7 +84,7 @@ test("el botón espera la casilla, registra la autorización y solo entonces car
   const widget = page.locator("elevenlabs-convai");
   await expect(widget).toHaveCount(1);
   await expect(widget).toHaveAttribute("agent-id", "agente_saludo_de_prueba");
-  await expect(widget).toHaveAttribute("dynamic-variables", JSON.stringify({ company_name: "Empresa Prueba" }));
+  await expect(widget).toHaveAttribute("dynamic-variables", JSON.stringify({ company_name: "Empresa Prueba", user_name: "visitante" }));
   await expect(page.getByRole("status")).toHaveText(TX.listo);
   await expect.poll(() => pedidos).toEqual([WIDGET_SCRIPT_URL]);
 

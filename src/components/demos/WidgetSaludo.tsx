@@ -107,7 +107,7 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
           <p role="status" className="mt-4 text-base font-semibold text-white">
             {textos.listo}
           </p>
-          <elevenlabs-convai agent-id={agentId} dynamic-variables={JSON.stringify({ company_name: empresa })} />
+          <elevenlabs-convai agent-id={agentId} dynamic-variables={JSON.stringify({ company_name: empresa, user_name: "visitante" })} />
           <Script src={WIDGET_SCRIPT_URL} strategy="afterInteractive" />
         </>
       ) : (
