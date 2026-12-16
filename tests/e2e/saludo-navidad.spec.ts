@@ -77,7 +77,7 @@ test("con código válido: empresa en título y transcripción, noindex, sin scr
 
   await page.goto(`${RUTA_SALUDO}?t=k7f3q2ab`);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-  await expect(page.locator("h1")).toHaveText("Feliz Navidad, equipo de Empresa Prueba");
+  await expect(page.locator("h1")).toHaveText("¡Feliz Navidad, equipo de Empresa Prueba!");
   expect(await page.locator("h1").count()).toBe(1);
   await expect(page.getByTestId("pesebre")).toBeVisible();
   // El texto del saludo solo aparece si no se puede escuchar.
@@ -101,11 +101,12 @@ test("un solo botón: pide micrófono, registra la autorización y solo entonces
   await page.goto(`${RUTA_SALUDO}?t=k7f3q2ab`);
 
   const boton = page.getByRole("button", { name: TX.escuchar });
-  await expect(boton).toBeDisabled();
-  await expect(boton).toBeInViewport();
-
-  await page.getByLabel(TX.aviso.casilla).check();
   await expect(boton).toBeEnabled();
+  await expect(boton).toBeInViewport();
+  // Sin casilla: el aviso corto va debajo del botón y tocarlo es la autorización.
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByText(/Al tocar el botón autorizas/)).toBeVisible();
+  expect(await eventos(page, "saludo_autorizado")).toEqual([]);
   await boton.click();
 
   await expect(page.getByRole("button", { name: TX.terminar })).toBeVisible();
@@ -134,7 +135,6 @@ test("si Make falla, no abre la conversación y avisa", async ({ page }) => {
   const el = await simularElevenLabs(page);
   await fallaMake(page, true);
   await page.goto(`${RUTA_SALUDO}?t=k7f3q2ab`);
-  await page.getByLabel(TX.aviso.casilla).check();
   await page.getByRole("button", { name: TX.escuchar }).click();
   // getByRole("alert") también encuentra el anunciador de rutas de Next, que está vacío.
   await expect(page.getByText(TX.errorAutorizacion)).toHaveAttribute("role", "alert");
@@ -145,7 +145,6 @@ test("si Make falla, no abre la conversación y avisa", async ({ page }) => {
 test("si ElevenLabs rechaza la conexión, avisa y deja reintentar", async ({ page }) => {
   await simularElevenLabs(page, { falla: true });
   await page.goto(`${RUTA_SALUDO}?t=k7f3q2ab`);
-  await page.getByLabel(TX.aviso.casilla).check();
   await page.getByRole("button", { name: TX.escuchar }).click();
   await expect(page.getByText(TX.errorLlamada)).toHaveAttribute("role", "alert");
   await expect(page.getByText("agente no permitido")).toBeVisible();
@@ -171,7 +170,6 @@ test("bandera apagada: mensaje y sin botón", async ({ page }) => {
 test("la herramienta mostrar_agenda del agente resalta el botón de agendar sin abrir ventanas", async ({ page }) => {
   const el = await simularElevenLabs(page);
   await page.goto(`${RUTA_SALUDO}?t=k7f3q2ab`);
-  await page.getByLabel(TX.aviso.casilla).check();
   await page.getByRole("button", { name: TX.escuchar }).click();
   await expect(page.getByRole("button", { name: TX.terminar })).toBeVisible();
   // La sesión queda lista cuando el estado pasa de "conectando" a hablando o escuchando.

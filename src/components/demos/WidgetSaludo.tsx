@@ -60,21 +60,19 @@ async function permisoMicrofono(): Promise<boolean> {
 }
 
 /**
- * Aviso de IA, voz clonada y grabación, casilla sin marcar y un solo botón.
+ * Un solo botón con un aviso corto debajo: tocarlo es la autorización (conducta inequívoca).
  * Al tocar "Escuchar el saludo": pide el micrófono, registra la autorización en
  * /api/saludo/autorizacion y, solo si quedó registrada, abre la conversación con el
  * agente (falla cerrado). La herramienta de cliente `mostrar_agenda` resalta el
  * botón de agendar.
  */
 export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, botonClase }: Props) {
-  const [marcada, setMarcada] = useState(false);
   const [estado, setEstado] = useState<Estado>("inicial");
   const [autorizado, setAutorizado] = useState(false);
   /** Motivo técnico que devuelve ElevenLabs cuando la conexión falla. Ayuda a diagnosticar. */
   const [detalle, setDetalle] = useState("");
   const sesion = useRef<Sesion | null>(null);
   const idAviso = useId();
-  const idCasilla = useId();
 
   useEffect(() => {
     pushDataLayer({ event: "saludo_vista" });
@@ -97,7 +95,7 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, 
   }
 
   async function escuchar() {
-    if (!marcada || ["enviando", "conectando", "hablando", "escuchando"].includes(estado)) return;
+    if (["enviando", "conectando", "hablando", "escuchando"].includes(estado)) return;
     setEstado("enviando");
 
     if (!(await permisoMicrofono())) {
@@ -180,32 +178,8 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, 
 
   return (
     <div>
-      <div id={idAviso} className="rounded-xl bg-white/10 px-4 py-3 text-sm leading-relaxed text-white/90">
-        <p>
-          {textos.aviso.antesDelEnlace}
-          <Link href="/privacidad" className="font-semibold text-white underline underline-offset-4">
-            {textos.aviso.enlace}
-          </Link>
-          {textos.aviso.despuesDelEnlace}
-        </p>
-        {!autorizado && (
-          <div className="mt-3 flex items-start gap-3">
-            <input
-              id={idCasilla}
-              type="checkbox"
-              checked={marcada}
-              onChange={(e) => setMarcada(e.target.checked)}
-              className="mt-1 size-5 shrink-0 accent-mundo-teal"
-            />
-            <label htmlFor={idCasilla} className="font-semibold text-white">
-              {textos.aviso.casilla}
-            </label>
-          </div>
-        )}
-      </div>
-
       {enLlamada ? (
-        <button type="button" onClick={terminar} data-cta="saludo-terminar" className={`mt-4 ${botonClase}`}>
+        <button type="button" onClick={terminar} data-cta="saludo-terminar" className={botonClase}>
           <PhoneOff aria-hidden className="size-5" />
           {textos.terminar}
         </button>
@@ -213,10 +187,10 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, 
         <button
           type="button"
           onClick={escuchar}
-          disabled={!marcada || ocupado}
+          disabled={ocupado}
           aria-describedby={idAviso}
           data-cta="saludo-escuchar"
-          className={`mt-4 ${botonClase} disabled:cursor-not-allowed disabled:opacity-50`}
+          className={`${botonClase} disabled:cursor-not-allowed disabled:opacity-50`}
         >
           {estado === "terminada" ? <RotateCcw aria-hidden className="size-5" /> : <Mic aria-hidden className="size-5" />}
           {estado === "enviando" ? textos.cargando : estado === "terminada" ? textos.otraVez : textos.escuchar}
@@ -226,7 +200,16 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, 
       <p role="status" className="mt-3 min-h-6 text-base font-semibold text-white" data-estado={estado}>
         {textoEstado}
       </p>
-      {estado === "inicial" && <p className="text-sm text-white/75">{textos.microfono}</p>}
+      {!autorizado && (
+        <p id={idAviso} className="mt-1 text-xs leading-relaxed text-white/70">
+          {estado === "inicial" && <>{textos.microfono} </>}
+          {textos.aviso.antesDelEnlace}
+          <Link href="/privacidad" className="font-semibold text-white/90 underline underline-offset-4">
+            {textos.aviso.enlace}
+          </Link>
+          {textos.aviso.despuesDelEnlace}
+        </p>
+      )}
       {textoError && (
         <p role="alert" className="mt-1 text-base font-semibold text-red-200">
           {textoError}

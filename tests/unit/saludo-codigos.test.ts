@@ -37,7 +37,7 @@ describe("códigos opacos del saludo (?t=)", () => {
   });
 
   test("los textos con {empresa} se completan y no traen raya larga", () => {
-    assert.equal(conEmpresa(textosSaludo.titulo, "Autollantas"), "Feliz Navidad, equipo de Autollantas");
+    assert.equal(conEmpresa(textosSaludo.titulo, "Empresa Prueba"), "¡Feliz Navidad, equipo de Empresa Prueba!");
     assert.ok(!JSON.stringify(textosSaludo).includes(String.fromCharCode(0x2014)));
   });
 });

@@ -13,7 +13,7 @@
 export const RUTA_SALUDO = "/demos-ml/saludo";
 
 /** Versión del aviso que se registra con cada autorización. Cambiarla si cambia el texto del aviso. */
-export const VERSION_AVISO_SALUDO = "2026-12-16-v3";
+export const VERSION_AVISO_SALUDO = "2026-12-16-v4";
 
 /** Nombre que se usa cuando el enlace no trae un código válido. */
 export const EMPRESA_GENERICA = "tu empresa";
@@ -24,26 +24,27 @@ export const textosSaludo = {
   irAlSitio: "Ir a mundologico.com",
   etiqueta: "Felices fiestas 2026",
   /** `{empresa}` se reemplaza por el nombre de la empresa del código, o "tu empresa". */
-  titulo: "Feliz Navidad, equipo de {empresa}",
-  tituloGenerico: "Feliz Navidad de parte de Mundo Lógico",
+  titulo: "¡Feliz Navidad, equipo de {empresa}!",
+  tituloGenerico: "¡Feliz Navidad de parte de Mundo Lógico!",
   subtitulo: "Un saludo de todo el equipo de Mundo Lógico",
   desactivado: {
     titulo: "El saludo no está disponible en este momento",
     texto: "Vuelve a intentarlo más tarde. Igual te deseamos una feliz Navidad y un próspero 2027.",
   },
-  // [REVISAR LEGAL] Aviso de IA, voz clonada y grabación (Ley 1581). Pendiente de aprobación de Federico
-  // y de completar /privacidad (responsable, NIT, dirección, área, proveedores y plazos).
+  // [REVISAR LEGAL] Aviso corto bajo el botón (Ley 1581). Tocar el botón es la autorización:
+  // conducta inequívoca (Decreto 1377 de 2013, art. 7), no casilla premarcada, que no vale como
+  // autorización expresa. Cada clic queda registrado en Make con la versión del aviso.
+  // Pendiente: completar /privacidad (responsable, NIT, dirección, área, proveedores y plazos).
   aviso: {
     antesDelEnlace:
-      "El saludo usa una réplica de la voz de Federico Orozco hecha con inteligencia artificial, con su autorización. No es él en persona. Si le respondes, la conversación se graba y se transcribe solo para operar este saludo y responder tus preguntas sobre Mundo Lógico. Si pides una reunión, usamos tu nombre y tu correo solo para agendarla. No compartas datos sensibles. Más detalles en nuestra ",
-    enlace: "política de privacidad",
+      "Al tocar el botón autorizas que grabemos y transcribamos la conversación solo para este saludo y, si pides una reunión, que usemos tu nombre y correo para agendarla. La voz de Federico está recreada con IA. No compartas datos sensibles. ",
+    enlace: "Política de privacidad",
     despuesDelEnlace: ".",
-    casilla: "Autorizo el tratamiento de mis datos para este fin",
   },
   escuchar: "Escuchar el saludo",
   cargando: "Un momento...",
   /** Pista bajo el botón: el navegador pide el micrófono al tocarlo. */
-  microfono: "Tu navegador te pedirá permiso para usar el micrófono. Así puedes responder con tu voz.",
+  microfono: "Te pediremos el micrófono para que puedas responder.",
   conectando: "Conectando con el saludo...",
   hablando: "Te estamos saludando. Si quieres, responde con tu voz.",
   escuchando: "Te escuchamos. Habla cuando quieras.",

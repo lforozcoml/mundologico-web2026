@@ -6,7 +6,7 @@ import { VERSION_AVISO_SALUDO } from "@/content/data/saludo-navidad";
 
 /**
  * Registro de la autorización del saludo navideño (Ley 1581): prueba de que la persona
- * marcó la casilla antes de hablar con el agente. Se reenvía a Make, que lo guarda.
+ * tocó "Escuchar el saludo" (aviso corto bajo el botón) antes de hablar con el agente. Se reenvía a Make, que lo guarda.
  *
  * Falla cerrado: si no se puede registrar, el cliente no carga el widget. Sin prueba
  * de autorización no se graba ninguna conversación.
