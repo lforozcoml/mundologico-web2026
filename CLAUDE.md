@@ -137,10 +137,9 @@ Español sin prefijo (URLs de siempre), inglés bajo `/en/`. Las páginas del ma
 | `MAKE_WEBHOOK_URL` | URL del webhook de Make para el formulario de contacto |
 | `MAKE_DEMO_ESTADO_URL` | Solo servidor. GET de Make que responde `{"enabled": true\|false}`: bandera del agente de voz Federico (`/demos-ml/agente-voz`). Si falta o falla, el demo queda apagado |
 | `NEXT_PUBLIC_ELEVENLABS_AGENT_ID` | ID del agente de voz de ElevenLabs para el agente de voz Federico (`/demos-ml/agente-voz`). Se fija en el build: cambiarlo exige redeploy. Sin él, el demo queda apagado |
-
 | `NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID` | ID del agente del saludo navideño (`/demos-ml/saludo`). Se fija en el build. Sin él, el saludo queda apagado |
-| `SALUDO_CODIGOS` | Solo servidor. JSON código -> empresa del saludo navideño. Códigos de 8 a 12 caracteres `[a-z0-9]` |
-| `MAKE_SALUDO_WEBHOOK_URL` | Solo servidor. Webhook de Make que registra las autorizaciones del saludo (Ley 1581) |
+| `SALUDO_CODIGOS` | Solo servidor. Tipo Secret en Vercel. JSON código -> empresa del saludo navideño. Códigos de 8 a 12 caracteres `[a-z0-9]` |
+| `MAKE_SALUDO_WEBHOOK_URL` | Solo servidor. Tipo Secret en Vercel. Webhook de Make que registra las autorizaciones del saludo (Ley 1581) |
 | `MAKE_SALUDO_ESTADO_URL` | Opcional, solo servidor. Bandera propia del saludo. Si falta, usa `MAKE_DEMO_ESTADO_URL` |
 
 En `.env.local` para desarrollo. Agregar en Vercel antes del deploy.
