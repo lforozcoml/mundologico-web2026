@@ -3,7 +3,7 @@
 import { useReducedMotion } from "framer-motion";
 
 /**
- * Pesebre en el estilo de nodos de Mundo Lógico: estrella de Belén con resplandor y
+ * Pesebre en el estilo de nodos de Mundo Lógico: estrella de Belén dorada con resplandor y
  * destellos, portal, María, José y el Niño en el pesebre, y una estrella fugaz que cruza
  * el cielo cada pocos segundos. A los lados, la vaca (rumia y mueve la cola) y el burro, que
  * hace una mueca cuando pasa la estrella fugaz (misma duración y retraso que su animación). Animación suave en CSS (nodos y destellos que titilan, luz
@@ -59,9 +59,9 @@ export function PesebreAnimado({ className = "" }: { className?: string }) {
       >
         <defs>
           <radialGradient id="pes-halo">
-            <stop offset="0" stopColor="#04BCA6" stopOpacity="0.55" />
-            <stop offset="0.45" stopColor="#04BCA6" stopOpacity="0.18" />
-            <stop offset="1" stopColor="#04BCA6" stopOpacity="0" />
+            <stop offset="0" stopColor="#F5B942" stopOpacity="0.55" />
+            <stop offset="0.45" stopColor="#F5B942" stopOpacity="0.18" />
+            <stop offset="1" stopColor="#F5B942" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="pes-cola" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
@@ -92,11 +92,11 @@ export function PesebreAnimado({ className = "" }: { className?: string }) {
         </g>
         {/* Resplandor y rayos de la estrella de Belén */}
         <circle className="pes-ha" cx="130" cy="28" r="40" fill="url(#pes-halo)" />
-        <g className="pes-ry" stroke="#04BCA6" strokeWidth="1.6" strokeLinecap="round">
+        <g className="pes-ry" stroke="#F5B942" strokeWidth="1.6" strokeLinecap="round">
           <path d="M130 -6 L130 -1 M130 57 L130 62 M96 28 L101 28 M159 28 L164 28" />
           <path d="M106 4 L110 8 M150 48 L154 52 M154 4 L150 8 M110 48 L106 52" strokeOpacity="0.7" />
         </g>
-        <path className="pes-fl" d="M130 46 L130 70" stroke="#04BCA6" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <path className="pes-fl" d="M130 46 L130 70" stroke="#F5B942" strokeWidth="2.5" fill="none" strokeLinecap="round" />
         <g stroke="#176BEC" strokeWidth="2" strokeOpacity="0.6" fill="none" strokeLinecap="round">
           <path d="M50 112 L130 68 L210 112 M70 102 L70 200 M190 102 L190 200 M0 200 L268 200" />
         </g>
@@ -167,7 +167,7 @@ export function PesebreAnimado({ className = "" }: { className?: string }) {
         <path
           className="pes-st"
           d="M130 8 C132 22 136 26 150 28 C136 30 132 34 130 48 C128 34 124 30 110 28 C124 26 128 22 130 8Z"
-          fill="#04BCA6"
+          fill="#F5B942"
         />
       </svg>
     </>
