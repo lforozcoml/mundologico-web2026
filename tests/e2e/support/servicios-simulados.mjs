@@ -7,12 +7,19 @@
 //   POST /make                    200, o 500 si el email contiene "falla-make"
 //   GET  /__registro?email=...    { make: [...] } con cuerpo y header secreto de ese email
 //   GET  /demo-estado             bandera del demo de voz; POST /__demo-estado {status, cuerpo, demoraMs} la cambia
+//   POST /make-saludo             autorizaciones del saludo; GET /__saludo las lista, POST /__saludo-falla {falla} hace que respondan 500
+//   GET  /saludo-estado           bandera propia del saludo; POST /__saludo-estado {enabled} la cambia
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 3101);
 const make = [];
 /** Respuesta de GET /demo-estado. Arranca apagada, como en producción hoy. */
 let demoEstado = { status: 200, cuerpo: '{"enabled": false}' };
+/** Autorizaciones recibidas del saludo navideño (MAKE_SALUDO_WEBHOOK_URL). */
+const saludo = [];
+let saludoFalla = false;
+/** Bandera propia del saludo (MAKE_SALUDO_ESTADO_URL). POST /__saludo-estado {enabled} la cambia. */
+let saludoEstado = false;
 
 function leer(req) {
   return new Promise((resolve) => {
@@ -48,6 +55,24 @@ createServer(async (req, res) => {
     if (demoEstado.status !== 200) return json(res, demoEstado.status, { error: "falla simulada" });
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(demoEstado.cuerpo);
+  }
+
+  // Autorizaciones del saludo navideño. Solo la usa saludo-navidad.spec.ts, que corre en serie.
+  if (req.method === "GET" && url.pathname === "/__saludo") return json(res, 200, { saludo });
+  if (req.method === "POST" && url.pathname === "/__saludo-falla") {
+    saludoFalla = JSON.parse(texto).falla === true;
+    return json(res, 200, { ok: true });
+  }
+  if (req.method === "POST" && url.pathname === "/__saludo-estado") {
+    saludoEstado = JSON.parse(texto).enabled === true;
+    return json(res, 200, { ok: true });
+  }
+  if (req.method === "GET" && url.pathname === "/saludo-estado") return json(res, 200, { enabled: saludoEstado });
+  if (req.method === "POST" && url.pathname === "/make-saludo") {
+    if (saludoFalla) return json(res, 500, { error: "falla simulada" });
+    saludo.push({ secreto: req.headers["x-ml-secret"] ?? null, cuerpo: JSON.parse(texto) });
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    return res.end("Accepted");
   }
 
   if (req.method === "POST" && url.pathname === "/make") {

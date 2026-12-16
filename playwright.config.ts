@@ -31,6 +31,11 @@ export default defineConfig({
         MAKE_DEMO_ESTADO_URL: `${SIMULADOS_URL}/demo-estado`,
         // Se fija en el build (npm run build corre con este env). No es un agente real.
         NEXT_PUBLIC_ELEVENLABS_AGENT_ID: "agente_de_prueba",
+        // Saludo navideño (/demos-ml/saludo): agente, códigos y registro de autorizaciones simulados.
+        NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID: "agente_saludo_de_prueba",
+        SALUDO_CODIGOS: '{"k7f3q2ab":"Empresa Prueba"}',
+        MAKE_SALUDO_WEBHOOK_URL: `${SIMULADOS_URL}/make-saludo`,
+        MAKE_SALUDO_ESTADO_URL: `${SIMULADOS_URL}/saludo-estado`,
       },
       // Nunca reutilizar un servidor ya abierto: no tendría estas variables y enviaría leads reales.
       reuseExistingServer: false,

@@ -61,11 +61,13 @@ mundo-lavender:#6F6DFB
 | `/casos/[slug]` | `src/app/[lang]/casos/[slug]/page.tsx` |
 | `/demos-ml` (no listada) | `src/app/(sin-prefijo)/demos-ml/page.tsx` (datos en `src/content/data/demos.ts`) |
 | `/demos-ml/agente-voz` (no listada) | `src/app/(sin-prefijo)/demos-ml/agente-voz/page.tsx` (textos en `src/content/data/demo-agente-voz.ts`) |
+| `/demos-ml/saludo` (no listada, saludo navideño 2026) | `src/app/(sin-prefijo)/demos-ml/saludo/page.tsx` (textos en `src/content/data/saludo-navidad.ts`, códigos en `src/lib/saludo-codigos.ts`) |
 | `/terminos` | `src/app/[lang]/terminos/page.tsx` |
 | `/privacidad` | `src/app/[lang]/privacidad/page.tsx` |
 | `/contacto/[slug]` (tarjeta NFC) | `src/app/(sin-prefijo)/contacto/[slug]/page.tsx` y `contacto.vcf/route.ts` |
 | `/en`, `/en/products`, `/en/products/shopify-ecommerce`, `/en/case-studies`, `/en/case-studies/[slug]`, `/en/about` | Mismas carpetas de `src/app/[lang]/` (ver i18n) |
 | `POST /api/contact` | `src/app/api/contact/route.ts` |
+| `POST /api/saludo/autorizacion` | `src/app/api/saludo/autorizacion/route.ts` |
 
 ## Decisiones importantes
 
@@ -79,6 +81,8 @@ mundo-lavender:#6F6DFB
 - **Imagen social**: diseño en `src/lib/imagen-social.tsx`. Español en `src/app/opengraph-image.tsx` (`/opengraph-image`), inglés en `src/app/opengraph-image-en/route.tsx` (`/opengraph-image-en`). `pageMetadata()` elige la del idioma.
 - **Cookies**: banner propio con Google Consent Mode v2 (`src/lib/consent.ts`, `CookieBanner.tsx`). Analítica activa por defecto con opción de rechazo, marketing apagado hasta aceptar. Para opt-in estricto: `analytics: false` en `CONSENT_DEFAULTS`. GTM: `GTM-MM4PSS2`.
 - **Agente de voz Federico**: `/demos-ml/agente-voz` es un agente de IA con la voz clonada de Federico Orozco (agente "Federico" en ElevenLabs). Carga el widget de ElevenLabs (script con versión fija en `demo-agente-voz.ts`) solo si la bandera de Make (`MAKE_DEMO_ESTADO_URL`, `src/lib/demo-estado.ts`) responde exactamente `enabled: true` y hay `NEXT_PUBLIC_ELEVENLABS_AGENT_ID`. Falla cerrado. El widget se monta después de aceptar el aviso de IA, voz clonada y grabación (texto `[REVISAR LEGAL]`). La ruta es neutra a propósito: no depende del nombre del agente. La tarjeta en `/demos-ml` es aparte: `activo` en `demos.ts`.
+
+- **Saludo navideño 2026**: `/demos-ml/saludo?t=<codigo>` es un agente aparte de ElevenLabs con la voz clonada de Federico que habla a nombre del equipo. La URL lleva un código opaco; el mapa código a empresa vive solo en `SALUDO_CODIGOS` (nunca nombres en la URL ni en el repo). Aviso de IA y grabación con casilla sin marcar; la autorización se registra en Make (`MAKE_SALUDO_WEBHOOK_URL`) y, si no queda registrada, el widget no carga (falla cerrado). Bandera propia `MAKE_SALUDO_ESTADO_URL`, o la del demo si falta. El mensaje del agente vive en ElevenLabs: si cambia, actualizar `transcripcion` en `saludo-navidad.ts`.
 
 ## Producto e-commerce Shopify
 
@@ -133,6 +137,11 @@ Español sin prefijo (URLs de siempre), inglés bajo `/en/`. Las páginas del ma
 | `MAKE_WEBHOOK_URL` | URL del webhook de Make para el formulario de contacto |
 | `MAKE_DEMO_ESTADO_URL` | Solo servidor. GET de Make que responde `{"enabled": true\|false}`: bandera del agente de voz Federico (`/demos-ml/agente-voz`). Si falta o falla, el demo queda apagado |
 | `NEXT_PUBLIC_ELEVENLABS_AGENT_ID` | ID del agente de voz de ElevenLabs para el agente de voz Federico (`/demos-ml/agente-voz`). Se fija en el build: cambiarlo exige redeploy. Sin él, el demo queda apagado |
+
+| `NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID` | ID del agente del saludo navideño (`/demos-ml/saludo`). Se fija en el build. Sin él, el saludo queda apagado |
+| `SALUDO_CODIGOS` | Solo servidor. JSON código -> empresa del saludo navideño. Códigos de 8 a 12 caracteres `[a-z0-9]` |
+| `MAKE_SALUDO_WEBHOOK_URL` | Solo servidor. Webhook de Make que registra las autorizaciones del saludo (Ley 1581) |
+| `MAKE_SALUDO_ESTADO_URL` | Opcional, solo servidor. Bandera propia del saludo. Si falta, usa `MAKE_DEMO_ESTADO_URL` |
 
 En `.env.local` para desarrollo. Agregar en Vercel antes del deploy.
 
