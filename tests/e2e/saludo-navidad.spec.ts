@@ -148,6 +148,7 @@ test("si ElevenLabs rechaza la conexión, avisa y deja reintentar", async ({ pag
   await page.getByLabel(TX.aviso.casilla).check();
   await page.getByRole("button", { name: TX.escuchar }).click();
   await expect(page.getByText(TX.errorLlamada)).toHaveAttribute("role", "alert");
+  await expect(page.getByText("agente no permitido")).toBeVisible();
   await expect(page.getByRole("button", { name: TX.escuchar })).toBeEnabled();
 });
 

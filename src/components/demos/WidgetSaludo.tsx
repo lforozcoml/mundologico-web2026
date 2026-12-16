@@ -67,6 +67,8 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
   const [marcada, setMarcada] = useState(false);
   const [estado, setEstado] = useState<Estado>("inicial");
   const [autorizado, setAutorizado] = useState(false);
+  /** Motivo técnico que devuelve ElevenLabs cuando la conexión falla. Ayuda a diagnosticar. */
+  const [detalle, setDetalle] = useState("");
   const sesion = useRef<Sesion | null>(null);
   const idAviso = useId();
   const idCasilla = useId();
@@ -111,6 +113,7 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
     }
 
     setEstado("conectando");
+    setDetalle("");
     try {
       const { Conversation } = await import("@elevenlabs/client");
       sesion.current = await Conversation.startSession({
@@ -129,10 +132,16 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
           sesion.current = null;
           setEstado((e) => (e === "error-llamada" ? e : "terminada"));
         },
-        onError: () => setEstado("error-llamada"),
+        onError: (mensaje) => {
+          console.error("saludo_error_llamada", mensaje);
+          setDetalle(String(mensaje).slice(0, 200));
+          setEstado("error-llamada");
+        },
       });
       setEstado((e) => (e === "conectando" ? "hablando" : e));
-    } catch {
+    } catch (error) {
+      console.error("saludo_error_llamada", error);
+      setDetalle((error instanceof Error ? error.message : String(error)).slice(0, 200));
       sesion.current = null;
       setEstado("error-llamada");
       pushDataLayer({ event: "saludo_error_llamada" });
@@ -220,6 +229,7 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
           {textoError}
         </p>
       )}
+      {estado === "error-llamada" && detalle && <p className="mt-1 text-xs text-white/60">{detalle}</p>}
     </div>
   );
 }
