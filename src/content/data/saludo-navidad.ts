@@ -55,7 +55,7 @@ export const textosSaludo = {
   transcripcionTitulo: "Leer el saludo",
   /** Primer mensaje del agente. `{empresa}` igual que en el título. */
   transcripcion:
-    "Hola, equipo de {empresa}. Les habla Federico Orozco, de Mundo Lógico, con mi voz recreada con inteligencia artificial y un mensaje escrito por todo el equipo. Este año quisimos darles un regalo distinto: tiempo. Nuestra lista de deseos para ustedes en 2027 es corta: menos tareas repetidas y más tiempo para lo que de verdad importa. Automatizamos muchas cosas, pero hay una que nunca vamos a automatizar: darles las gracias. Feliz Navidad. Si quieren saber más de lo que hacemos o agendar una reunión, aquí estoy.",
+    "Hola, equipo de {empresa}. Les habla Federico Orozco, de Mundo Lógico, con mi voz recreada con inteligencia artificial y un mensaje escrito por todo el equipo. Este año quisimos darles un regalo distinto: tiempo. Nuestra lista de deseos para ustedes en 2027 es corta: menos tareas repetidas y más tiempo para lo que de verdad importa. La tecnología nos presta la voz, pero las gracias son nuestras: gracias por confiar en nosotros este año. Feliz Navidad. Si quieren saber más de lo que hacemos o agendar una reunión, aquí estoy.",
   pie: "La IA nos ayuda a llegar a más personas, no reemplaza el trato humano.",
   agendar: "Agendar una reunión",
   /** Texto para lectores de pantalla cuando el agente señala el botón de agendar. */
