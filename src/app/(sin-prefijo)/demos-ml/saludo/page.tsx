@@ -79,11 +79,14 @@ export default async function SaludoPage({ searchParams }: Props) {
 
         {prendido && agente && (
           <div className="mt-4">
-            <WidgetSaludo agentId={agente} codigo={codigo} empresa={empresa ?? EMPRESA_GENERICA} textos={tx} botonClase={BOTON_PRIMARIO} />
-            <details className="mt-5 rounded-xl bg-white/10 px-4 py-3 text-base leading-relaxed text-white/90">
-              <summary className="cursor-pointer font-semibold text-white">{tx.transcripcionTitulo}</summary>
-              <p className="mt-2">{conEmpresa(tx.transcripcion, empresa ?? EMPRESA_GENERICA)}</p>
-            </details>
+            <WidgetSaludo
+              agentId={agente}
+              codigo={codigo}
+              empresa={empresa ?? EMPRESA_GENERICA}
+              textos={tx}
+              transcripcion={conEmpresa(tx.transcripcion, empresa ?? EMPRESA_GENERICA)}
+              botonClase={BOTON_PRIMARIO}
+            />
           </div>
         )}
 

@@ -28,7 +28,10 @@ type Props = {
     | "errorAutorizacion"
     | "errorMicrofono"
     | "errorLlamada"
+    | "transcripcionTitulo"
   >;
+  /** Texto del saludo con la empresa. Solo se muestra si no se puede escuchar. */
+  transcripcion: string;
   botonClase: string;
 };
 
@@ -63,7 +66,7 @@ async function permisoMicrofono(): Promise<boolean> {
  * agente (falla cerrado). La herramienta de cliente `mostrar_agenda` resalta el
  * botón de agendar.
  */
-export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: Props) {
+export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, botonClase }: Props) {
   const [marcada, setMarcada] = useState(false);
   const [estado, setEstado] = useState<Estado>("inicial");
   const [autorizado, setAutorizado] = useState(false);
@@ -230,6 +233,12 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
         </p>
       )}
       {estado === "error-llamada" && detalle && <p className="mt-1 text-xs text-white/60">{detalle}</p>}
+      {(estado === "error-microfono" || estado === "error-llamada") && (
+        <details className="mt-4 rounded-xl bg-white/10 px-4 py-3 text-base leading-relaxed text-white/90">
+          <summary className="cursor-pointer font-semibold text-white">{textos.transcripcionTitulo}</summary>
+          <p className="mt-2">{transcripcion}</p>
+        </details>
+      )}
     </div>
   );
 }

@@ -80,8 +80,8 @@ test("con código válido: empresa en título y transcripción, noindex, sin scr
   await expect(page.locator("h1")).toHaveText("Feliz Navidad, equipo de Empresa Prueba");
   expect(await page.locator("h1").count()).toBe(1);
   await expect(page.getByTestId("pesebre")).toBeVisible();
-  await page.getByText(TX.transcripcionTitulo).click();
-  await expect(page.getByText("Hola, equipo de Empresa Prueba.")).toBeVisible();
+  // El texto del saludo solo aparece si no se puede escuchar.
+  await expect(page.getByText(TX.transcripcionTitulo)).toHaveCount(0);
   await expect(page.getByRole("link", { name: TX.agendar })).toHaveAttribute("href", CALENDARIO_URL);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await eventos(page, "saludo_vista")).toEqual([{ event: "saludo_vista" }]);
@@ -149,6 +149,8 @@ test("si ElevenLabs rechaza la conexión, avisa y deja reintentar", async ({ pag
   await page.getByRole("button", { name: TX.escuchar }).click();
   await expect(page.getByText(TX.errorLlamada)).toHaveAttribute("role", "alert");
   await expect(page.getByText("agente no permitido")).toBeVisible();
+  await page.getByText(TX.transcripcionTitulo).click();
+  await expect(page.getByText("Hola, equipo de Empresa Prueba.")).toBeVisible();
   await expect(page.getByRole("button", { name: TX.escuchar })).toBeEnabled();
 });
 
