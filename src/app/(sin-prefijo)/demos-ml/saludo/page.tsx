@@ -70,7 +70,7 @@ export default async function SaludoPage({ searchParams }: Props) {
           <p className="text-sm text-white/75">{tx.etiqueta}</p>
         </div>
 
-        <PesebreAnimado className="mx-auto mt-1 h-auto w-60 sm:w-80" />
+        <PesebreAnimado className="mx-auto mt-1 h-auto w-72 sm:w-96" />
 
         <h1 className="mt-3 text-center text-2xl font-black leading-tight sm:text-4xl">
           {prendido ? titulo : tx.desactivado.titulo}

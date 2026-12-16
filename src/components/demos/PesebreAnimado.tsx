@@ -5,7 +5,8 @@ import { useReducedMotion } from "framer-motion";
 /**
  * Pesebre en el estilo de nodos de Mundo Lógico: estrella de Belén con resplandor y
  * destellos, portal, María, José y el Niño en el pesebre, y una estrella fugaz que cruza
- * el cielo cada pocos segundos. Animación suave en CSS (nodos y destellos que titilan, luz
+ * el cielo cada pocos segundos. A los lados, la vaca (rumia y mueve la cola) y el burro, que
+ * hace una mueca cuando pasa la estrella fugaz (misma duración y retraso que su animación). Animación suave en CSS (nodos y destellos que titilan, luz
  * que recorre el portal, estrella que late). Decorativo: aria-hidden.
  * Con movimiento reducido se queda quieto.
  */
@@ -28,6 +29,21 @@ const CSS = `
 .pes-anim .pes-fu{animation:pes-fu 6s ease-in 1.5s infinite}
 .pes-anim .pes-sp{animation:pes-tw 1.8s ease-in-out infinite}
 .pes-anim .pes-sp:nth-of-type(2n){animation-delay:.9s}
+@keyframes pes-bc{0%,14%,44%,100%{transform:rotate(0deg)}18%,38%{transform:rotate(16deg)}24%,32%{transform:rotate(11deg)}}
+@keyframes pes-bo{0%,14%,44%,100%{transform:rotate(0deg) scaleY(1)}18%,38%{transform:rotate(-14deg) scaleY(1.25)}}
+@keyframes pes-bm{0%,15%,42%,100%{opacity:0}18%,38%{opacity:1}}
+@keyframes pes-bb{0%,15%,42%,100%{opacity:1}18%,38%{opacity:0}}
+@keyframes pes-bj{0%,15%,42%,100%{transform:scale(1)}18%,38%{transform:scale(1.9)}}
+@keyframes pes-vr{0%,100%{transform:translateY(0)}50%{transform:translateY(1.2px)}}
+@keyframes pes-vc{0%,100%{transform:rotate(0deg)}50%{transform:rotate(18deg)}}
+.pes-bm{opacity:0}
+.pes-anim .pes-bc{transform-box:view-box;transform-origin:220px 176px;animation:pes-bc 6s ease-in-out 1.5s infinite}
+.pes-anim .pes-bo{transform-box:fill-box;transform-origin:50% 100%;animation:pes-bo 6s ease-in-out 1.5s infinite}
+.pes-anim .pes-bm{animation:pes-bm 6s linear 1.5s infinite}
+.pes-anim .pes-bb{animation:pes-bb 6s linear 1.5s infinite}
+.pes-anim .pes-bj{transform-box:fill-box;transform-origin:center;animation:pes-bj 6s ease-in-out 1.5s infinite}
+.pes-anim .pes-vr{animation:pes-vr .9s ease-in-out infinite}
+.pes-anim .pes-vc{transform-box:fill-box;transform-origin:0 0;animation:pes-vc 1.6s ease-in-out infinite}
 `;
 
 export function PesebreAnimado({ className = "" }: { className?: string }) {
@@ -36,7 +52,7 @@ export function PesebreAnimado({ className = "" }: { className?: string }) {
     <>
       <style>{CSS}</style>
       <svg
-        viewBox="0 -12 260 242"
+        viewBox="-4 -12 276 242"
         aria-hidden="true"
         data-testid="pesebre"
         className={`${reducido ? "" : "pes-anim"} ${className}`}
@@ -82,7 +98,7 @@ export function PesebreAnimado({ className = "" }: { className?: string }) {
         </g>
         <path className="pes-fl" d="M130 46 L130 70" stroke="#04BCA6" strokeWidth="2.5" fill="none" strokeLinecap="round" />
         <g stroke="#176BEC" strokeWidth="2" strokeOpacity="0.6" fill="none" strokeLinecap="round">
-          <path d="M50 112 L130 68 L210 112 M70 102 L70 200 M190 102 L190 200 M36 200 L224 200" />
+          <path d="M50 112 L130 68 L210 112 M70 102 L70 200 M190 102 L190 200 M0 200 L268 200" />
         </g>
         <path
           className="pes-fl"
@@ -92,6 +108,40 @@ export function PesebreAnimado({ className = "" }: { className?: string }) {
           fill="none"
           strokeLinecap="round"
         />
+        {/* La vaca, a la izquierda: rumia y mueve la cola */}
+        <g>
+          <path className="pes-vc" d="M8 174 q-7 6 -5 16" stroke="#ffffff" strokeWidth="2" fill="none" strokeLinecap="round" />
+          <path d="M14 186 L14 200 M38 186 L38 200" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+          <rect x="6" y="168" width="40" height="20" rx="9" fill="#ffffff" />
+          <circle cx="18" cy="175" r="4" fill="#176BEC" />
+          <circle cx="33" cy="181" r="3" fill="#176BEC" />
+          <path d="M45 173 L52 165" stroke="#ffffff" strokeWidth="7" strokeLinecap="round" />
+          <path d="M50 156 q-3 -5 -7 -5 M60 156 q3 -5 7 -5" stroke="#04BCA6" strokeWidth="2" fill="none" strokeLinecap="round" />
+          <ellipse cx="55" cy="162" rx="8" ry="7" fill="#ffffff" />
+          <circle cx="57" cy="160" r="1.4" fill="#23274C" />
+          <ellipse className="pes-vr" cx="58" cy="167.5" rx="5" ry="3.5" fill="#9cc0ff" />
+        </g>
+        {/* El burro, a la derecha: hace una mueca cuando pasa la estrella fugaz */}
+        <g>
+          <path d="M248 176 q6 4 4 12" stroke="#6F6DFB" strokeWidth="2" fill="none" strokeLinecap="round" />
+          <path d="M222 186 L222 200 M244 186 L244 200" stroke="#6F6DFB" strokeWidth="3" strokeLinecap="round" />
+          <rect x="214" y="170" width="36" height="18" rx="9" fill="#6F6DFB" />
+          <g className="pes-bc">
+            <path d="M220 176 L212 161" stroke="#6F6DFB" strokeWidth="7" strokeLinecap="round" />
+            <g className="pes-bo">
+              <ellipse cx="208" cy="146" rx="2.6" ry="8" fill="#6F6DFB" transform="rotate(-15 208 146)" />
+              <ellipse cx="214" cy="147" rx="2.6" ry="8" fill="#6F6DFB" transform="rotate(15 214 147)" />
+            </g>
+            <ellipse cx="206" cy="159" rx="9" ry="6.5" fill="#6F6DFB" transform="rotate(-20 206 159)" />
+            <ellipse cx="199" cy="162" rx="4.5" ry="4" fill="#9cc0ff" />
+            <circle className="pes-bj" cx="207" cy="156" r="1.5" fill="#ffffff" />
+            <path className="pes-bb" d="M196 165.5 L201 165.5" stroke="#23274C" strokeWidth="1.2" strokeLinecap="round" />
+            <g className="pes-bm">
+              <path d="M193 163 Q199 175 205 163 Z" fill="#ffffff" stroke="#23274C" strokeWidth="1" />
+              <ellipse cx="199" cy="170" rx="2.4" ry="2" fill="#04BCA6" />
+            </g>
+          </g>
+        </g>
         <g fill="#176BEC">
           <circle className="pes-nd" cx="50" cy="112" r="6" />
           <circle className="pes-nd" cx="90" cy="90" r="6" fill="#ffffff" />
