@@ -42,7 +42,16 @@ export const textosSaludo = {
   },
   escuchar: "Escuchar el saludo",
   cargando: "Un momento...",
-  listo: "Listo. Toca el botón de llamada en la parte de abajo de la pantalla y permite el uso del micrófono.",
+  /** Pista bajo el botón: el navegador pide el micrófono al tocarlo. */
+  microfono: "Tu navegador te pedirá permiso para usar el micrófono. Así puedes responder con tu voz.",
+  conectando: "Conectando con el saludo...",
+  hablando: "Te estamos saludando. Si quieres, responde con tu voz.",
+  escuchando: "Te escuchamos. Habla cuando quieras.",
+  terminar: "Terminar",
+  terminada: "Gracias por escucharnos. Feliz Navidad.",
+  otraVez: "Escuchar de nuevo",
+  errorMicrofono: "Para escuchar el saludo y conversar, permite el uso del micrófono en tu navegador y vuelve a intentarlo.",
+  errorLlamada: "No pudimos iniciar el saludo. Intenta de nuevo en un momento.",
   transcripcionTitulo: "Leer el saludo",
   /** Primer mensaje del agente. `{empresa}` igual que en el título. */
   transcripcion:

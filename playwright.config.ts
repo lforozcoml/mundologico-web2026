@@ -10,7 +10,22 @@ export default defineConfig({
   testDir: "./tests/e2e",
   outputDir: "./test-results",
   use: { baseURL: `http://localhost:${PORT}` },
-  projects: [{ name: "mobile", use: { ...devices["iPhone 13"], browserName: "chromium" } }],
+  projects: [
+    {
+      name: "mobile",
+      use: {
+        ...devices["iPhone 13"],
+        browserName: "chromium",
+        // Micrófono falso para el saludo navideño (getUserMedia sin hardware ni diálogo).
+        launchOptions: {
+          args: [
+            "--use-fake-device-for-media-stream",
+            "--use-fake-ui-for-media-stream",
+          ],
+        },
+      },
+    },
+  ],
   webServer: [
     {
       command: `node tests/e2e/support/servicios-simulados.mjs`,

@@ -2,82 +2,172 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import Script from "next/script";
-import { Mic } from "lucide-react";
+import { Mic, PhoneOff, RotateCcw } from "lucide-react";
+import type { Conversation } from "@elevenlabs/client";
 import { pushDataLayer } from "@/lib/analytics";
-import { WIDGET_SCRIPT_URL } from "@/content/data/demo-agente-voz";
 import { VERSION_AVISO_SALUDO, type TextosSaludo } from "@/content/data/saludo-navidad";
 import { EVENTO_MOSTRAR_AGENDA } from "@/components/demos/BotonAgendarSaludo";
-
-type EventoLlamada = Event & { detail?: { config?: { clientTools?: Record<string, () => string> } } };
 
 type Props = {
   agentId: string;
   /** Código opaco de la URL, o null para el saludo genérico. Nunca el nombre. */
   codigo: string | null;
   empresa: string;
-  textos: Pick<TextosSaludo, "aviso" | "escuchar" | "cargando" | "listo" | "errorAutorizacion">;
+  textos: Pick<
+    TextosSaludo,
+    | "aviso"
+    | "escuchar"
+    | "cargando"
+    | "microfono"
+    | "conectando"
+    | "hablando"
+    | "escuchando"
+    | "terminar"
+    | "terminada"
+    | "otraVez"
+    | "errorAutorizacion"
+    | "errorMicrofono"
+    | "errorLlamada"
+  >;
   botonClase: string;
 };
 
-type Estado = "inicial" | "enviando" | "autorizado" | "error";
+type Estado =
+  | "inicial"
+  | "enviando"
+  | "conectando"
+  | "hablando"
+  | "escuchando"
+  | "terminada"
+  | "error-autorizacion"
+  | "error-microfono"
+  | "error-llamada";
+
+type Sesion = Awaited<ReturnType<typeof Conversation.startSession>>;
+
+/** Pide el micrófono dentro del clic (gesto del usuario) y lo suelta: la sesión lo vuelve a abrir. */
+async function permisoMicrofono(): Promise<boolean> {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((t) => t.stop());
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
- * Aviso de IA, voz clonada y grabación, casilla sin marcar y widget de ElevenLabs.
- * El botón queda deshabilitado hasta marcar la casilla. Al aceptar se registra la
- * autorización en /api/saludo/autorizacion; solo si queda registrada se carga el
- * widget y su script (falla cerrado). El widget flota en una esquina.
+ * Aviso de IA, voz clonada y grabación, casilla sin marcar y un solo botón.
+ * Al tocar "Escuchar el saludo": pide el micrófono, registra la autorización en
+ * /api/saludo/autorizacion y, solo si quedó registrada, abre la conversación con el
+ * agente (falla cerrado). La herramienta de cliente `mostrar_agenda` resalta el
+ * botón de agendar.
  */
 export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: Props) {
   const [marcada, setMarcada] = useState(false);
   const [estado, setEstado] = useState<Estado>("inicial");
+  const [autorizado, setAutorizado] = useState(false);
+  const sesion = useRef<Sesion | null>(null);
   const idAviso = useId();
   const idCasilla = useId();
-  const contenedor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     pushDataLayer({ event: "saludo_vista" });
+    return () => {
+      void sesion.current?.endSession();
+    };
   }, []);
 
-  // Herramienta de cliente `mostrar_agenda`: el agente la llama cuando el cliente quiere
-  // una reunión. Solo resalta el botón de agendar; el agente no toma datos por voz.
-  useEffect(() => {
-    if (estado !== "autorizado") return;
-    const widget = contenedor.current?.querySelector("elevenlabs-convai");
-    if (!widget) return;
-    function alLlamar(e: Event) {
-      const detalle = (e as EventoLlamada).detail;
-      if (!detalle?.config) return;
-      detalle.config.clientTools = {
-        mostrar_agenda: () => {
-          window.dispatchEvent(new Event(EVENTO_MOSTRAR_AGENDA));
-          return "El botón para agendar ya está resaltado en la página.";
-        },
-      };
-    }
-    widget.addEventListener("elevenlabs-convai:call", alLlamar);
-    return () => widget.removeEventListener("elevenlabs-convai:call", alLlamar);
-  }, [estado]);
-
-  async function autorizar() {
-    if (!marcada || estado === "enviando") return;
-    setEstado("enviando");
+  async function registrarAutorizacion(): Promise<boolean> {
     try {
       const res = await fetch("/api/saludo/autorizacion", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ t: codigo, version: VERSION_AVISO_SALUDO, autoriza: true }),
       });
-      if (!res.ok) throw new Error(`http-${res.status}`);
-      setEstado("autorizado");
-      pushDataLayer({ event: "saludo_autorizado" });
+      return res.ok;
     } catch {
-      setEstado("error");
+      return false;
     }
   }
 
+  async function escuchar() {
+    if (!marcada || ["enviando", "conectando", "hablando", "escuchando"].includes(estado)) return;
+    setEstado("enviando");
+
+    if (!(await permisoMicrofono())) {
+      setEstado("error-microfono");
+      pushDataLayer({ event: "saludo_sin_microfono" });
+      return;
+    }
+
+    if (!autorizado) {
+      if (!(await registrarAutorizacion())) {
+        setEstado("error-autorizacion");
+        return;
+      }
+      setAutorizado(true);
+      pushDataLayer({ event: "saludo_autorizado" });
+    }
+
+    setEstado("conectando");
+    try {
+      const { Conversation } = await import("@elevenlabs/client");
+      sesion.current = await Conversation.startSession({
+        agentId,
+        connectionType: "websocket",
+        dynamicVariables: { company_name: empresa, user_name: "visitante" },
+        clientTools: {
+          mostrar_agenda: () => {
+            window.dispatchEvent(new Event(EVENTO_MOSTRAR_AGENDA));
+            return "El botón para agendar ya está resaltado en la página.";
+          },
+        },
+        onConnect: () => pushDataLayer({ event: "saludo_llamada_iniciada" }),
+        onModeChange: ({ mode }) => setEstado(mode === "speaking" ? "hablando" : "escuchando"),
+        onDisconnect: () => {
+          sesion.current = null;
+          setEstado((e) => (e === "error-llamada" ? e : "terminada"));
+        },
+        onError: () => setEstado("error-llamada"),
+      });
+      setEstado((e) => (e === "conectando" ? "hablando" : e));
+    } catch {
+      sesion.current = null;
+      setEstado("error-llamada");
+      pushDataLayer({ event: "saludo_error_llamada" });
+    }
+  }
+
+  async function terminar() {
+    await sesion.current?.endSession();
+    sesion.current = null;
+    setEstado("terminada");
+  }
+
+  const enLlamada = estado === "conectando" || estado === "hablando" || estado === "escuchando";
+  const ocupado = estado === "enviando" || enLlamada;
+  const textoEstado =
+    estado === "conectando"
+      ? textos.conectando
+      : estado === "hablando"
+        ? textos.hablando
+        : estado === "escuchando"
+          ? textos.escuchando
+          : estado === "terminada"
+            ? textos.terminada
+            : "";
+  const textoError =
+    estado === "error-autorizacion"
+      ? textos.errorAutorizacion
+      : estado === "error-microfono"
+        ? textos.errorMicrofono
+        : estado === "error-llamada"
+          ? textos.errorLlamada
+          : "";
+
   return (
-    <div ref={contenedor}>
+    <div>
       <div id={idAviso} className="rounded-xl bg-white/10 px-4 py-3 text-sm leading-relaxed text-white/90">
         <p>
           {textos.aviso.antesDelEnlace}
@@ -86,7 +176,7 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
           </Link>
           {textos.aviso.despuesDelEnlace}
         </p>
-        {estado !== "autorizado" && (
+        {!autorizado && (
           <div className="mt-3 flex items-start gap-3">
             <input
               id={idCasilla}
@@ -102,33 +192,33 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
         )}
       </div>
 
-      {estado === "autorizado" ? (
-        <>
-          <p role="status" className="mt-4 text-base font-semibold text-white">
-            {textos.listo}
-          </p>
-          <elevenlabs-convai agent-id={agentId} dynamic-variables={JSON.stringify({ company_name: empresa, user_name: "visitante" })} />
-          <Script src={WIDGET_SCRIPT_URL} strategy="afterInteractive" />
-        </>
+      {enLlamada ? (
+        <button type="button" onClick={terminar} data-cta="saludo-terminar" className={`mt-4 ${botonClase}`}>
+          <PhoneOff aria-hidden className="size-5" />
+          {textos.terminar}
+        </button>
       ) : (
-        <>
-          <button
-            type="button"
-            onClick={autorizar}
-            disabled={!marcada || estado === "enviando"}
-            aria-describedby={idAviso}
-            data-cta="saludo-escuchar"
-            className={`mt-4 ${botonClase} disabled:cursor-not-allowed disabled:opacity-50`}
-          >
-            <Mic aria-hidden className="size-5" />
-            {estado === "enviando" ? textos.cargando : textos.escuchar}
-          </button>
-          {estado === "error" && (
-            <p role="alert" className="mt-3 text-base font-semibold text-red-200">
-              {textos.errorAutorizacion}
-            </p>
-          )}
-        </>
+        <button
+          type="button"
+          onClick={escuchar}
+          disabled={!marcada || ocupado}
+          aria-describedby={idAviso}
+          data-cta="saludo-escuchar"
+          className={`mt-4 ${botonClase} disabled:cursor-not-allowed disabled:opacity-50`}
+        >
+          {estado === "terminada" ? <RotateCcw aria-hidden className="size-5" /> : <Mic aria-hidden className="size-5" />}
+          {estado === "enviando" ? textos.cargando : estado === "terminada" ? textos.otraVez : textos.escuchar}
+        </button>
+      )}
+
+      <p role="status" className="mt-3 min-h-6 text-base font-semibold text-white" data-estado={estado}>
+        {textoEstado}
+      </p>
+      {estado === "inicial" && <p className="text-sm text-white/75">{textos.microfono}</p>}
+      {textoError && (
+        <p role="alert" className="mt-1 text-base font-semibold text-red-200">
+          {textoError}
+        </p>
       )}
     </div>
   );
