@@ -126,3 +126,28 @@ test("bandera apagada: mensaje y sin widget", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText(TX.desactivado.titulo);
   await expect(page.getByRole("button", { name: TX.escuchar })).toHaveCount(0);
 });
+
+test("la herramienta mostrar_agenda del agente resalta el botón de agendar sin abrir ventanas", async ({ page }) => {
+  await vigilarWidget(page);
+  await page.goto(`${RUTA_SALUDO}?t=k7f3q2ab`);
+  await page.getByLabel(TX.aviso.casilla).check();
+  await page.getByRole("button", { name: TX.escuchar }).click();
+  await expect(page.locator("elevenlabs-convai")).toHaveCount(1);
+
+  const agendar = page.getByRole("link", { name: TX.agendar });
+  await expect(agendar).toHaveAttribute("data-resaltado", "false");
+
+  // Simula lo que hace el widget al iniciar la llamada y luego la llamada del agente a la herramienta.
+  const respuesta = await page.evaluate(() => {
+    const config: { clientTools?: Record<string, () => string> } = {};
+    const ev = Object.assign(new Event("elevenlabs-convai:call"), { detail: { config } });
+    document.querySelector("elevenlabs-convai")?.dispatchEvent(ev);
+    return config.clientTools?.mostrar_agenda?.() ?? null;
+  });
+  expect(respuesta).not.toBeNull();
+  await expect(agendar).toHaveAttribute("data-resaltado", "true");
+  await expect(agendar).toBeInViewport();
+  await expect(page.getByText(TX.agendaResaltada)).toHaveCount(1);
+  expect(page.context().pages()).toHaveLength(1);
+  expect(await eventos(page, "saludo_agenda_mostrada")).toEqual([{ event: "saludo_agenda_mostrada" }]);
+});

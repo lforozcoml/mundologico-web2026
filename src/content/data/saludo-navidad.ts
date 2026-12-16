@@ -13,7 +13,7 @@
 export const RUTA_SALUDO = "/demos-ml/saludo";
 
 /** Versión del aviso que se registra con cada autorización. Cambiarla si cambia el texto del aviso. */
-export const VERSION_AVISO_SALUDO = "2026-12-16";
+export const VERSION_AVISO_SALUDO = "2026-12-16-v2";
 
 /** Nombre que se usa cuando el enlace no trae un código válido. */
 export const EMPRESA_GENERICA = "tu empresa";
@@ -35,7 +35,7 @@ export const textosSaludo = {
   // y de completar /privacidad (responsable, NIT, dirección, área, proveedores y plazos).
   aviso: {
     antesDelEnlace:
-      "El saludo usa una réplica de la voz de Federico Orozco hecha con inteligencia artificial, con su autorización. No es él en persona. Si le respondes, la conversación se graba y se transcribe solo para operar este saludo. No compartas datos sensibles. Más detalles en nuestra ",
+      "El saludo usa una réplica de la voz de Federico Orozco hecha con inteligencia artificial, con su autorización. No es él en persona. Si le respondes, la conversación se graba y se transcribe solo para operar este saludo y responder tus preguntas sobre Mundo Lógico. No compartas datos sensibles. Más detalles en nuestra ",
     enlace: "política de privacidad",
     despuesDelEnlace: ".",
     casilla: "Autorizo el tratamiento de mis datos para este fin",
@@ -46,9 +46,11 @@ export const textosSaludo = {
   transcripcionTitulo: "Leer el saludo",
   /** Primer mensaje del agente. `{empresa}` igual que en el título. */
   transcripcion:
-    "Hola, equipo de {empresa}. Les saludamos desde Mundo Lógico. Este mensaje lo hicimos con ayuda de la inteligencia artificial, para que nuestro saludo les llegue a cada uno. Queremos darles las gracias por confiar en nosotros este 2026. Para el próximo año vamos a trabajar en lo que ustedes necesitan para automatizar sus procesos. No para reemplazar a las personas, sino para que el trabajo sea más ágil y quede tiempo para lo importante. En enero les escribiremos para conocerlo. Les deseamos una feliz Navidad y un próspero 2027. Un saludo de todo el equipo de Mundo Lógico.",
+    "Hola, equipo de {empresa}. En Mundo Lógico hicimos una lista de deseos para ustedes en 2027: menos tareas repetidas, menos información perdida y más tiempo para lo que de verdad importa. La inteligencia artificial nos ayuda a cumplirla, pero las personas seguimos al frente. Gracias por este año. Feliz Navidad. Si quieren saber más de lo que hacemos o agendar una reunión, pregúntenme.",
   pie: "La IA nos ayuda a llegar a más personas, no reemplaza el trato humano.",
-  agendar: "Hablemos en enero",
+  agendar: "Agendar una reunión",
+  /** Texto para lectores de pantalla cuando el agente señala el botón de agendar. */
+  agendaResaltada: "El botón para agendar una reunión está al final de la página.",
   errorAutorizacion: "No pudimos registrar tu autorización. Intenta de nuevo en un momento.",
 } as const;
 

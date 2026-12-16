@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { Mic } from "lucide-react";
 import { pushDataLayer } from "@/lib/analytics";
 import { WIDGET_SCRIPT_URL } from "@/content/data/demo-agente-voz";
 import { VERSION_AVISO_SALUDO, type TextosSaludo } from "@/content/data/saludo-navidad";
+import { EVENTO_MOSTRAR_AGENDA } from "@/components/demos/BotonAgendarSaludo";
+
+type EventoLlamada = Event & { detail?: { config?: { clientTools?: Record<string, () => string> } } };
 
 type Props = {
   agentId: string;
@@ -30,10 +33,31 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
   const [estado, setEstado] = useState<Estado>("inicial");
   const idAviso = useId();
   const idCasilla = useId();
+  const contenedor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     pushDataLayer({ event: "saludo_vista" });
   }, []);
+
+  // Herramienta de cliente `mostrar_agenda`: el agente la llama cuando el cliente quiere
+  // una reunión. Solo resalta el botón de agendar; el agente no toma datos por voz.
+  useEffect(() => {
+    if (estado !== "autorizado") return;
+    const widget = contenedor.current?.querySelector("elevenlabs-convai");
+    if (!widget) return;
+    function alLlamar(e: Event) {
+      const detalle = (e as EventoLlamada).detail;
+      if (!detalle?.config) return;
+      detalle.config.clientTools = {
+        mostrar_agenda: () => {
+          window.dispatchEvent(new Event(EVENTO_MOSTRAR_AGENDA));
+          return "El botón para agendar ya está resaltado en la página.";
+        },
+      };
+    }
+    widget.addEventListener("elevenlabs-convai:call", alLlamar);
+    return () => widget.removeEventListener("elevenlabs-convai:call", alLlamar);
+  }, [estado]);
 
   async function autorizar() {
     if (!marcada || estado === "enviando") return;
@@ -53,7 +77,7 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, botonClase }: P
   }
 
   return (
-    <div>
+    <div ref={contenedor}>
       <div id={idAviso} className="rounded-xl bg-white/10 px-4 py-3 text-sm leading-relaxed text-white/90">
         <p>
           {textos.aviso.antesDelEnlace}

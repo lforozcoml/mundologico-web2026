@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
 import { pageMetadata } from "@/lib/metadata";
 import { obtenerEstadoDemo } from "@/lib/demo-estado";
 import { leerMapaCodigos, resolverCodigo } from "@/lib/saludo-codigos";
@@ -10,6 +9,7 @@ import { CALENDARIO_URL } from "@/content/data/site";
 import { EMPRESA_GENERICA, RUTA_SALUDO, conEmpresa, textosSaludo as tx } from "@/content/data/saludo-navidad";
 import { PesebreAnimado } from "@/components/demos/PesebreAnimado";
 import { WidgetSaludo } from "@/components/demos/WidgetSaludo";
+import { BotonAgendarSaludo } from "@/components/demos/BotonAgendarSaludo";
 
 type Query = { t?: string | string[] };
 type Props = { searchParams: Promise<Query> };
@@ -88,16 +88,7 @@ export default async function SaludoPage({ searchParams }: Props) {
         )}
 
         <p className="mt-10 text-center text-sm text-white/75">{tx.pie}</p>
-        <a
-          href={CALENDARIO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-cta="saludo-agendar"
-          className="mx-auto mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-white underline underline-offset-4"
-        >
-          <CalendarDays aria-hidden className="size-4" />
-          {tx.agendar}
-        </a>
+        <BotonAgendarSaludo href={CALENDARIO_URL} texto={tx.agendar} textoResaltada={tx.agendaResaltada} />
       </div>
     </main>
   );
