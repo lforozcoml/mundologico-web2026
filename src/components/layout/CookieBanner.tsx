@@ -19,13 +19,18 @@ const categorias: (keyof ConsentCategories)[] = ["analytics", "marketing"];
 /** Prefijos de ruta donde el banner sale en versión compacta para no tapar el contenido. */
 const RUTAS_COMPACTAS: readonly string[] = ["/contacto", "/demos-ml"];
 
+/** Rutas donde el banner compacto va arriba porque abajo taparía el botón principal. */
+const RUTAS_ARRIBA: readonly string[] = ["/demos-ml/saludo"];
+
 function esCompacta(pathname: string): boolean {
   return RUTAS_COMPACTAS.some((r) => pathname === r || pathname.startsWith(`${r}/`));
 }
 
 export function CookieBanner({ idioma }: { idioma: Idioma }) {
   const tx = cookies[idioma];
-  const compacto = esCompacta(usePathname());
+  const pathname = usePathname();
+  const compacto = esCompacta(pathname);
+  const arriba = RUTAS_ARRIBA.includes(pathname);
   // En el servidor se asume que ya hay decisión para no pintar el banner en el HTML estático.
   const hayDecision = useSyncExternalStore(subscribeConsent, () => readConsent() !== null, () => true);
   const [abierto, setAbierto] = useState(false);
@@ -58,7 +63,7 @@ export function CookieBanner({ idioma }: { idioma: Idioma }) {
       <div
         role="dialog"
         aria-label={tx.avisoAria}
-        className="fixed inset-x-3 bottom-3 z-[60] md:left-auto md:right-6 md:bottom-6 md:max-w-[440px] rounded-2xl bg-white border border-gray-200 shadow-[0_12px_40px_rgba(15,23,42,0.18)] px-4 py-3"
+        className={`fixed inset-x-3 z-[60] md:left-auto md:right-6 ${arriba ? "top-3 md:top-6" : "bottom-3 md:bottom-6"} md:max-w-[440px] rounded-2xl bg-white border border-gray-200 shadow-[0_12px_40px_rgba(15,23,42,0.18)] px-4 py-3`}
       >
         <p className="text-[13px] text-gray-600 leading-snug mb-2">
           {tx.compacto}{" "}
