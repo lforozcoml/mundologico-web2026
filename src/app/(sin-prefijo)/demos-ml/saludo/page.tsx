@@ -8,6 +8,7 @@ import { log } from "@/lib/log";
 import { CALENDARIO_URL } from "@/content/data/site";
 import { EMPRESA_GENERICA, RUTA_SALUDO, conEmpresa, textosSaludo as tx } from "@/content/data/saludo-navidad";
 import { PesebreAnimado } from "@/components/demos/PesebreAnimado";
+import { CieloEstrellas } from "@/components/demos/CieloEstrellas";
 import { WidgetSaludo } from "@/components/demos/WidgetSaludo";
 import { BotonAgendarSaludo } from "@/components/demos/BotonAgendarSaludo";
 
@@ -58,8 +59,9 @@ export default async function SaludoPage({ searchParams }: Props) {
   if (bandera === "prendido" && !agente) log.warn("saludo_estado_apagado", { motivo: "sin-agente" });
 
   return (
-    <main lang="es" className="flex-1 bg-mundo-dark pb-32 text-white" data-demo-estado={prendido ? "prendido" : "apagado"}>
-      <div className="mx-auto flex max-w-xl flex-col px-4 pt-6">
+    <main lang="es" className="relative flex-1 bg-mundo-dark pb-32 text-white" data-demo-estado={prendido ? "prendido" : "apagado"}>
+      <CieloEstrellas />
+      <div className="relative z-10 mx-auto flex max-w-xl flex-col px-4 pt-6">
         <div className="flex items-center justify-between gap-4">
           <Link href="/" className="inline-flex min-h-11 items-center" aria-label={tx.irAlSitio}>
             <Image src="/logo-mundologico-blanco.png" alt="Mundo Lógico" width={160} height={36} className="h-8 w-auto" priority />
