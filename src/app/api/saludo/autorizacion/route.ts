@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { log, motivoError } from "@/lib/log";
 import { resolverEmpresaSaludo } from "@/lib/saludo-resolver";
-import { VERSION_AVISO_SALUDO } from "@/content/data/saludo-navidad";
+import { VERSION_AVISO_POR_IDIOMA } from "@/content/data/saludo-navidad";
+
+const VERSIONES_AVISO: readonly string[] = Object.values(VERSION_AVISO_POR_IDIOMA);
 
 /**
  * Registro de la autorización del saludo navideño (Ley 1581): prueba de que la persona
@@ -41,7 +43,7 @@ function validar(body: unknown): Cuerpo | null {
   if (typeof body !== "object" || body === null) return null;
   const b = body as Record<string, unknown>;
   if (b.autoriza !== true) return null;
-  if (b.version !== VERSION_AVISO_SALUDO) return null;
+  if (typeof b.version !== "string" || !VERSIONES_AVISO.includes(b.version)) return null;
   if (b.t !== undefined && b.t !== null && (typeof b.t !== "string" || b.t.length > 32)) return null;
   return { t: typeof b.t === "string" ? b.t : null, version: b.version, autoriza: true };
 }

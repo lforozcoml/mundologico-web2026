@@ -1,6 +1,12 @@
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 import { CALENDARIO_URL } from "../../src/content/data/site";
-import { RUTA_SALUDO, VERSION_AVISO_SALUDO, textosSaludo as TX } from "../../src/content/data/saludo-navidad";
+import {
+  RUTA_SALUDO,
+  VERSION_AVISO_SALUDO,
+  VERSION_AVISO_SALUDO_EN,
+  textosSaludo as TX,
+  textosSaludoEn as TX_EN,
+} from "../../src/content/data/saludo-navidad";
 import { eventos, preparar } from "./support/contacto";
 
 /**
@@ -140,6 +146,30 @@ test("un solo botón: pide micrófono, registra la autorización y solo entonces
   await page.getByRole("button", { name: TX.terminar }).click();
   await expect(page.getByRole("button", { name: TX.otraVez })).toBeVisible();
   await expect(page.getByText(TX.terminada)).toBeVisible();
+});
+
+test("?lang=en: textos en inglés, agente en inglés y aviso en inglés registrado", async ({ page }) => {
+  const el = await simularElevenLabs(page);
+  const antes = (await autorizaciones(page)).length;
+  await page.goto(`${RUTA_SALUDO}?t=k7f3q2ab&lang=en`);
+  await expect(page.locator("h1")).toHaveText("Merry Christmas, Empresa Prueba team!");
+  await expect(page.locator("main")).toHaveAttribute("lang", "en");
+  await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
+  await expect(page.getByText(/By tapping the button/)).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Feliz Navidad");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.getByRole("button", { name: TX_EN.escuchar }).click();
+  await expect(page.getByRole("button", { name: TX_EN.terminar })).toBeVisible();
+  await expect.poll(() => el.urls.length).toBe(1);
+  expect(el.urls[0]).toContain("agent_id=agente_saludo_en_de_prueba");
+  expect(JSON.stringify(el.mensajes[0])).toContain('"user_name":"visitor"');
+  const nuevas = (await autorizaciones(page)).slice(antes);
+  expect(nuevas[0]?.cuerpo).toMatchObject({ codigo: "k7f3q2ab", version_aviso: VERSION_AVISO_SALUDO_EN });
+
+  // Sin código, en inglés: saludo genérico en inglés.
+  await page.goto(`${RUTA_SALUDO}?lang=en`);
+  await expect(page.locator("h1")).toHaveText(TX_EN.tituloGenerico);
 });
 
 test("si Make falla, no abre la conversación y avisa", async ({ page }) => {

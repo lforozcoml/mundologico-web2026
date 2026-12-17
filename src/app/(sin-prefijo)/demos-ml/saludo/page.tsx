@@ -6,13 +6,22 @@ import { obtenerEstadoDemo } from "@/lib/demo-estado";
 import { resolverEmpresaSaludo } from "@/lib/saludo-resolver";
 import { log } from "@/lib/log";
 import { CALENDARIO_URL } from "@/content/data/site";
-import { EMPRESA_GENERICA, RUTA_SALUDO, conEmpresa, textosSaludo as tx } from "@/content/data/saludo-navidad";
+import {
+  EMPRESA_GENERICA_POR_IDIOMA,
+  RUTA_SALUDO,
+  VERSION_AVISO_POR_IDIOMA,
+  conEmpresa,
+  idiomaSaludo,
+  textosSaludoPorIdioma,
+  type IdiomaSaludo,
+} from "@/content/data/saludo-navidad";
 import { PesebreAnimado } from "@/components/demos/PesebreAnimado";
 import { CieloEstrellas, FirmamentoPesebre } from "@/components/demos/CieloEstrellas";
 import { WidgetSaludo } from "@/components/demos/WidgetSaludo";
 import { BotonAgendarSaludo } from "@/components/demos/BotonAgendarSaludo";
+import { IdiomaDocumento } from "@/components/ui/IdiomaDocumento";
 
-type Query = { t?: string | string[] };
+type Query = { t?: string | string[]; lang?: string | string[] };
 type Props = { searchParams: Promise<Query> };
 
 const AGENT_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -21,9 +30,13 @@ function primero(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;
 }
 
-/** Agente aparte del demo de Federico. Sale de la variable, nunca del código. */
-function agentId(): string | null {
-  const id = process.env.NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID?.trim();
+/**
+ * Agente aparte del demo de Federico. Sale de la variable, nunca del código.
+ * En inglés es otro agente (primer mensaje y prompt en inglés): NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID_EN.
+ * Se leen con nombre fijo para que Next los incruste en el build.
+ */
+function agentId(idioma: IdiomaSaludo): string | null {
+  const id = (idioma === "en" ? process.env.NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID_EN : process.env.NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID)?.trim();
   return id && AGENT_ID_RE.test(id) ? id : null;
 }
 
@@ -35,18 +48,25 @@ async function empresaDe(t: string | undefined): Promise<{ codigo: string | null
 }
 
 /** No listada: noindex en meta (aquí) y en cabecera (/demos-ml/:path* en next.config.ts). */
-export const metadata: Metadata = {
-  ...pageMetadata({ title: tx.metaTitulo, description: tx.metaDescripcion, path: RUTA_SALUDO }),
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const tx = textosSaludoPorIdioma[idiomaSaludo(primero((await searchParams).lang))];
+  return {
+    ...pageMetadata({ title: tx.metaTitulo, description: tx.metaDescripcion, path: RUTA_SALUDO }),
+    robots: { index: false, follow: false },
+  };
+}
 
 const BOTON_PRIMARIO =
   "flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-mundo-blue px-6 text-center text-lg font-bold text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 export default async function SaludoPage({ searchParams }: Props) {
-  const { codigo, empresa } = await empresaDe(primero((await searchParams).t));
+  const query = await searchParams;
+  const idioma = idiomaSaludo(primero(query.lang));
+  const tx = textosSaludoPorIdioma[idioma];
+  const generica = EMPRESA_GENERICA_POR_IDIOMA[idioma];
+  const { codigo, empresa } = await empresaDe(primero(query.t));
   const titulo = empresa ? conEmpresa(tx.titulo, empresa) : tx.tituloGenerico;
-  const agente = agentId();
+  const agente = agentId(idioma);
   // Bandera propia (MAKE_SALUDO_ESTADO_URL) para prender el saludo sin prender el demo de Federico.
   // Si no está, usa la del demo.
   const bandera = await obtenerEstadoDemo({
@@ -59,7 +79,8 @@ export default async function SaludoPage({ searchParams }: Props) {
   if (bandera === "prendido" && !agente) log.warn("saludo_estado_apagado", { motivo: "sin-agente" });
 
   return (
-    <main lang="es" className="relative flex-1 bg-mundo-dark pb-32 text-white" data-demo-estado={prendido ? "prendido" : "apagado"}>
+    <main lang={idioma} className="relative flex-1 bg-mundo-dark pb-32 text-white" data-demo-estado={prendido ? "prendido" : "apagado"}>
+      <IdiomaDocumento idioma={idioma} />
       <CieloEstrellas />
       <div className="relative z-10 mx-auto flex max-w-xl flex-col px-4 pt-6">
         <div className="flex items-center justify-between gap-4">
@@ -84,9 +105,11 @@ export default async function SaludoPage({ searchParams }: Props) {
             <WidgetSaludo
               agentId={agente}
               codigo={codigo}
-              empresa={empresa ?? EMPRESA_GENERICA}
+              empresa={empresa ?? generica}
+              versionAviso={VERSION_AVISO_POR_IDIOMA[idioma]}
+              nombreVisitante={idioma === "en" ? "visitor" : "visitante"}
               textos={tx}
-              transcripcion={conEmpresa(tx.transcripcion, empresa ?? EMPRESA_GENERICA)}
+              transcripcion={conEmpresa(tx.transcripcion, empresa ?? generica)}
               botonClase={BOTON_PRIMARIO}
             />
           </div>

@@ -48,6 +48,7 @@ export default defineConfig({
         NEXT_PUBLIC_ELEVENLABS_AGENT_ID: "agente_de_prueba",
         // Saludo navideño (/demos-ml/saludo): agente, códigos y registro de autorizaciones simulados.
         NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID: "agente_saludo_de_prueba",
+        NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID_EN: "agente_saludo_en_de_prueba",
         SALUDO_CODIGOS: '{"k7f3q2ab":"Empresa Prueba"}',
         MAKE_SALUDO_WEBHOOK_URL: `${SIMULADOS_URL}/make-saludo`,
         MAKE_SALUDO_ESTADO_URL: `${SIMULADOS_URL}/saludo-estado`,

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Mic, PhoneOff, RotateCcw } from "lucide-react";
 import type { Conversation } from "@elevenlabs/client";
 import { pushDataLayer } from "@/lib/analytics";
-import { VERSION_AVISO_SALUDO, type TextosSaludo } from "@/content/data/saludo-navidad";
+import type { TextosSaludo } from "@/content/data/saludo-navidad";
 import { EVENTO_MOSTRAR_AGENDA } from "@/components/demos/BotonAgendarSaludo";
 
 type Props = {
@@ -13,6 +13,10 @@ type Props = {
   /** Código opaco de la URL, o null para el saludo genérico. Nunca el nombre. */
   codigo: string | null;
   empresa: string;
+  /** Versión del aviso que ve la persona (cambia por idioma). Se registra con la autorización. */
+  versionAviso: string;
+  /** Nombre genérico de quien escucha, en el idioma del agente. */
+  nombreVisitante: string;
   textos: Pick<
     TextosSaludo,
     | "aviso"
@@ -66,7 +70,7 @@ async function permisoMicrofono(): Promise<boolean> {
  * agente (falla cerrado). La herramienta de cliente `mostrar_agenda` resalta el
  * botón de agendar.
  */
-export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, botonClase }: Props) {
+export function WidgetSaludo({ agentId, codigo, empresa, versionAviso, nombreVisitante, textos, transcripcion, botonClase }: Props) {
   const [estado, setEstado] = useState<Estado>("inicial");
   const [autorizado, setAutorizado] = useState(false);
   /** Motivo técnico que devuelve ElevenLabs cuando la conexión falla. Ayuda a diagnosticar. */
@@ -86,7 +90,7 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, 
       const res = await fetch("/api/saludo/autorizacion", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ t: codigo, version: VERSION_AVISO_SALUDO, autoriza: true }),
+        body: JSON.stringify({ t: codigo, version: versionAviso, autoriza: true }),
       });
       return res.ok;
     } catch {
@@ -120,7 +124,7 @@ export function WidgetSaludo({ agentId, codigo, empresa, textos, transcripcion, 
       sesion.current = await Conversation.startSession({
         agentId,
         connectionType: "websocket",
-        dynamicVariables: { company_name: empresa, user_name: "visitante" },
+        dynamicVariables: { company_name: empresa, user_name: nombreVisitante },
         clientTools: {
           mostrar_agenda: () => {
             window.dispatchEvent(new Event(EVENTO_MOSTRAR_AGENDA));
