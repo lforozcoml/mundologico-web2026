@@ -8,7 +8,7 @@ import { log } from "@/lib/log";
 import { CALENDARIO_URL } from "@/content/data/site";
 import { EMPRESA_GENERICA, RUTA_SALUDO, conEmpresa, textosSaludo as tx } from "@/content/data/saludo-navidad";
 import { PesebreAnimado } from "@/components/demos/PesebreAnimado";
-import { CieloEstrellas } from "@/components/demos/CieloEstrellas";
+import { CieloEstrellas, FirmamentoPesebre } from "@/components/demos/CieloEstrellas";
 import { WidgetSaludo } from "@/components/demos/WidgetSaludo";
 import { BotonAgendarSaludo } from "@/components/demos/BotonAgendarSaludo";
 
@@ -69,7 +69,10 @@ export default async function SaludoPage({ searchParams }: Props) {
           <p className="text-sm text-white/75">{tx.etiqueta}</p>
         </div>
 
-        <PesebreAnimado className="mx-auto mt-1 h-auto w-72 sm:w-96" />
+        <div className="relative mx-auto mt-1 w-72 sm:w-96">
+          <FirmamentoPesebre />
+          <PesebreAnimado className="relative h-auto w-full" />
+        </div>
 
         <h1 className="mt-3 text-center text-2xl font-black leading-tight sm:text-4xl">
           {prendido ? titulo : tx.desactivado.titulo}

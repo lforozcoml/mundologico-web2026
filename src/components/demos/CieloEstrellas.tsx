@@ -27,6 +27,18 @@ function elegir<T>(lista: readonly T[], azar: number): T {
   return lista[Math.floor(azar * lista.length)];
 }
 
+function crearEstrellas(semilla: number, total: number, ancho: number, alto: number, curva: number): readonly Estrella[] {
+  const azar = generador(semilla);
+  return Array.from({ length: total }, () => ({
+    x: Math.round(azar() * ancho),
+    y: Math.round(Math.pow(azar(), curva) * alto),
+    r: elegir(RADIOS, azar()),
+    color: elegir(COLORES, azar()),
+    opacidad: elegir(OPACIDADES, azar()),
+    retraso: Math.round(azar() * 30) / 10,
+  }));
+}
+
 const ESTRELLAS: readonly Estrella[] = (() => {
   const azar = generador(2026);
   return Array.from({ length: TOTAL }, () => ({
@@ -56,6 +68,38 @@ export function CieloEstrellas() {
       <style>{CSS}</style>
       <svg className="h-full w-full" viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMin slice">
         {ESTRELLAS.map((e, i) => (
+          <circle
+            key={i}
+            className="cie-st"
+            cx={e.x}
+            cy={e.y}
+            r={e.r}
+            fill={e.color}
+            opacity={e.opacidad}
+            style={{ ["--o" as string]: e.opacidad, animationDelay: `${e.retraso}s` }}
+          />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/** Firmamento detrás del pesebre: más estrellas y más juntas, con los bordes difuminados. */
+const FIRMAMENTO_ANCHO = 400;
+const FIRMAMENTO_ALTO = 300;
+const FIRMAMENTO = crearEstrellas(1225, 190, FIRMAMENTO_ANCHO, FIRMAMENTO_ALTO, 1.3);
+const MASCARA = "radial-gradient(ellipse 50% 50% at 50% 45%, #000 55%, transparent 100%)";
+
+export function FirmamentoPesebre() {
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="firmamento"
+      className="pointer-events-none absolute -inset-x-10 -top-6 bottom-0"
+      style={{ maskImage: MASCARA, WebkitMaskImage: MASCARA }}
+    >
+      <svg className="h-full w-full" viewBox={`0 0 ${FIRMAMENTO_ANCHO} ${FIRMAMENTO_ALTO}`} preserveAspectRatio="xMidYMid slice">
+        {FIRMAMENTO.map((e, i) => (
           <circle
             key={i}
             className="cie-st"
