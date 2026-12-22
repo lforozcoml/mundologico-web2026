@@ -55,6 +55,8 @@ export const site = {
   contacto: {
     email: "hola@mundologico.com",
     telefono: "+57 312 8315581",
+    /** Línea del botón flotante de WhatsApp. Es distinta a `telefono`. */
+    whatsapp: "+57 305 3028329",
     ciudad: "Medellín, Colombia",
   },
   redes: {

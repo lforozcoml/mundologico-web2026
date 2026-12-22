@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/lib/i18n/config";
 import { paramsIdiomas } from "@/lib/i18n/servidor";
+import { BotonWhatsapp } from "@/components/layout/BotonWhatsapp";
 import { DocumentoRaiz, metadataRaiz } from "@/components/layout/DocumentoRaiz";
 
 export const metadata: Metadata = metadataRaiz;
@@ -16,5 +17,10 @@ export function generateStaticParams() {
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  return <DocumentoRaiz idioma={lang}>{children}</DocumentoRaiz>;
+  return (
+    <DocumentoRaiz idioma={lang}>
+      {children}
+      <BotonWhatsapp idioma={lang} />
+    </DocumentoRaiz>
+  );
 }

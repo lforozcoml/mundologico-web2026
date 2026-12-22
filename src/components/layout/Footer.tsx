@@ -56,7 +56,7 @@ function columnasPie(idioma: Idioma): Columna[] {
 export function Footer({ idioma }: { idioma: Idioma }) {
   const tx = footer[idioma];
   return (
-    <footer className="bg-gray-900 pt-16 pb-8">
+    <footer className="bg-gray-900 pt-16 pb-28">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr] gap-12 mb-12">
           {/* Brand */}
