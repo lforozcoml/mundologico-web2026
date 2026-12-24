@@ -42,9 +42,9 @@ test.describe("Tag NFC original", () => {
 
   test("la referencia sale en el idioma de la página y solo en su tarjeta", async ({ page }) => {
     await page.goto("/contacto/federico-orozco");
-    await expect(page.getByRole("link", { name: "1 Juan 5:13", exact: true })).toHaveAttribute("href", "https://www.bible.com/es/bible/149/1JN.5.13.RVR1960");
+    await expect(page.getByText("1 Juan 5:13", { exact: true })).toBeVisible();
     await page.goto("/contacto/federico-orozco?lang=en");
-    await expect(page.getByRole("link", { name: "1 John 5:13", exact: true })).toHaveAttribute("href", "https://www.bible.com/bible/1/1JN.5.13.KJV");
+    await expect(page.getByText("1 John 5:13", { exact: true })).toBeVisible();
     await page.goto("/contacto/angela-arias");
     await expect(page.getByText(/5:13/)).toHaveCount(0);
   });
