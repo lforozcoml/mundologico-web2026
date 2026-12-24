@@ -142,6 +142,9 @@ export default async function TarjetaPage({ params, searchParams }: Props) {
             {tarjeta.email}
           </a>
         </p>
+        {tarjeta.tipo === "persona" && tarjeta.referencia && (
+          <p className="mt-4 text-center text-xs text-white/60">{tarjeta.referencia[idioma]}</p>
+        )}
       </div>
     </main>
   );

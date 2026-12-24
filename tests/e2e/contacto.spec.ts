@@ -40,6 +40,15 @@ test.describe("Tag NFC original", () => {
     await expect(page.getByRole("link", { name: "WhatsApp", exact: true })).toHaveAttribute("href", "https://wa.me/573128315581");
   });
 
+  test("la referencia sale en el idioma de la página y solo en su tarjeta", async ({ page }) => {
+    await page.goto("/contacto/federico-orozco");
+    await expect(page.getByText("1 Juan 5:13", { exact: true })).toBeVisible();
+    await page.goto("/contacto/federico-orozco?lang=en");
+    await expect(page.getByText("1 John 5:13", { exact: true })).toBeVisible();
+    await page.goto("/contacto/angela-arias");
+    await expect(page.getByText(/5:13/)).toHaveCount(0);
+  });
+
   test("el .vcf de la primera versión redirige al nuevo", async ({ request }) => {
     const res = await request.get("/contacto/federico-orozco.vcf");
     expect(res.status()).toBe(200);
