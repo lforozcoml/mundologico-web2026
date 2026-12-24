@@ -93,5 +93,6 @@ export const partnerBadges: readonly PartnerBadge[] = [
 export const TURNSTILE_SITE_KEY =
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "0x4AAAAAAFtFW8SJRD02DHzL";
 
+/** Agenda "Diagnóstico con Mundo Lógico" en Facilito: cada reserva crea el contacto y la cita en el CRM. */
 export const CALENDARIO_URL =
-  "https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ2McfMCNpByJV-5t2BNp4Dbetqm_DA3BGSiEitNWiplFuMauPHKMIZFBvA1aB7zPdBDIyomUesw";
+  "https://link.facilito.ai/widget/bookings/diagnostico-servicios-ml";
