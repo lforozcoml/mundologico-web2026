@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { CALENDARIO_URL } from "../../src/content/data/site";
 import {
   PUBLICADO,
   RUTA,
@@ -228,7 +229,7 @@ test.describe("Página /productos/ecommerce-shopify", () => {
 
     const cta = seccion.getByRole("link", { name: revision.cta });
     await expect(cta).toHaveCount(1);
-    await expect(cta).toHaveAttribute("href", /calendar\.google\.com/);
+    await expect(cta).toHaveAttribute("href", CALENDARIO_URL);
     await expect(cta).toHaveAttribute("target", "_blank");
     await expect(cta).toHaveAttribute("rel", "noopener noreferrer");
     await expect(seccion.getByText(revision.apoyo)).toBeVisible();
@@ -408,7 +409,7 @@ test.describe("Página /productos/ecommerce-shopify", () => {
 
     const cta = seccion.getByRole("link", { name: soporte.cta });
     await expect(cta).toHaveCount(1);
-    await expect(cta).toHaveAttribute("href", /calendar\.google\.com/);
+    await expect(cta).toHaveAttribute("href", CALENDARIO_URL);
     await expect(cta).toHaveAttribute("target", "_blank");
     await expect(cta).toHaveAttribute("rel", "noopener noreferrer");
     await expect(seccion.getByText(soporte.apoyo)).toBeVisible();
@@ -473,7 +474,7 @@ test.describe("Página /productos/ecommerce-shopify", () => {
     const banda = titulo.locator("xpath=../..");
     const secundario = banda.getByRole("link", { name: bandaFinal.ctaSecundario.label });
     await expect(secundario).toHaveAttribute("href", bandaFinal.ctaSecundario.href);
-    await expect(banda.getByRole("link", { name: "Agenda una llamada de 20 minutos →" })).toHaveAttribute("href", /calendar\.google\.com/);
+    await expect(banda.getByRole("link", { name: "Agenda una llamada de 20 minutos →" })).toHaveAttribute("href", CALENDARIO_URL);
     await secundario.click();
     await expect(page).toHaveURL(/#preguntas$/);
     const faqSeccion = page.locator(`section#${faq.id}`);
