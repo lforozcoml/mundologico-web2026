@@ -34,7 +34,7 @@ export const casosPagina: Record<Idioma, TextosCasosPagina> = {
     bandaFinalCaso: {
       titulo: "¿Tu negocio tiene procesos que se pueden automatizar?",
       descripcion:
-        "Agenda una llamada de 20 minutos. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
+        "Agenda una llamada. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
       ctaSecundario: "Ver más casos",
     },
   },
@@ -51,7 +51,7 @@ export const casosPagina: Record<Idioma, TextosCasosPagina> = {
     prefijoProyecto: "Project",
     bandaFinalCaso: {
       titulo: "Does your business have processes that could be automated?",
-      descripcion: "Book a 20-minute call. We review one specific process and tell you whether it is worth automating.",
+      descripcion: "Book a call. We review one specific process and tell you whether it is worth automating.",
       ctaSecundario: "See more cases",
     },
   },

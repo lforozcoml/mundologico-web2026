@@ -61,7 +61,7 @@ export const textosTarjeta: Record<Idioma, TextosTarjeta> = {
     llamar: "Llamar",
     whatsapp: "WhatsApp",
     web: "Visitar sitio web",
-    agendar: "Agendar llamada de 20 minutos",
+    agendar: "Agendar llamada",
     descripcionPersona: (nombre, empresa) =>
       `Guarda el contacto de ${nombre} de ${empresa}: automatización e IA para empresas.`,
     descripcionEmpresa: (empresa) => `Guarda el contacto de ${empresa}: automatización e IA para empresas.`,
@@ -105,7 +105,7 @@ export const textosTarjeta: Record<Idioma, TextosTarjeta> = {
     llamar: "Call",
     whatsapp: "WhatsApp",
     web: "Visit website",
-    agendar: "Book a 20-minute call",
+    agendar: "Book a call",
     descripcionPersona: (nombre, empresa) =>
       `Save the contact details of ${nombre} at ${empresa}: automation and AI for businesses.`,
     descripcionEmpresa: (empresa) => `Save the contact details of ${empresa}: automation and AI for businesses.`,

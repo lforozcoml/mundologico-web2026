@@ -119,7 +119,7 @@ export const inicio: Record<Idioma, TextosInicio> = {
       eyebrow: "Automatización e IA para empresas",
       h1: { a: "Automatizamos lo que", b: "frena tu negocio.", c: "Construimos lo que", d: "lo escala." },
       descripcion: site.descripcion,
-      ctaPrimario: "Agenda una llamada de 20 minutos →",
+      ctaPrimario: "Agenda una llamada →",
       ctaCasos: "Ver casos de éxito",
       nota: "Sin costo. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
       partners: "Partners oficiales:",
@@ -200,7 +200,7 @@ export const inicio: Record<Idioma, TextosInicio> = {
       eyebrow: "Contacto",
       titulo: "Cuéntanos qué quieres automatizar",
       intro:
-        "Agenda una llamada de 20 minutos. Sin compromiso. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
+        "Agenda una llamada. Sin compromiso. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
       email: "Email",
       whatsapp: "WhatsApp",
       ubicacion: "Ubicación",
@@ -246,8 +246,8 @@ export const inicio: Record<Idioma, TextosInicio> = {
     bandaFinal: {
       titulo: "¿Tu negocio tiene procesos que se pueden automatizar?",
       descripcion:
-        "Agenda una llamada de 20 minutos. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
-      ctaPrimario: "Agenda una llamada de 20 minutos →",
+        "Agenda una llamada. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
+      ctaPrimario: "Agenda una llamada →",
       ctaSecundario: "Ver más casos",
     },
   },
@@ -262,7 +262,7 @@ export const inicio: Record<Idioma, TextosInicio> = {
       h1: { a: "We automate what", b: "holds your business back.", c: "We build what", d: "helps it scale." },
       descripcion:
         "We connect your tools, your data and AI agents into one system that handles your team's repetitive work. End-to-end processes, not scattered automations or isolated chatbots.",
-      ctaPrimario: "Book a 20-minute call →",
+      ctaPrimario: "Book a call →",
       ctaCasos: "See case studies",
       nota: "Free of charge. We review one specific process and tell you whether it is worth automating.",
       partners: "Official partners:",
@@ -347,7 +347,7 @@ export const inicio: Record<Idioma, TextosInicio> = {
       eyebrow: "Contact",
       titulo: "Tell us what you want to automate",
       intro:
-        "Book a 20-minute call. No commitment. We review one specific process and tell you whether it is worth automating.",
+        "Book a call. No commitment. We review one specific process and tell you whether it is worth automating.",
       email: "Email",
       whatsapp: "WhatsApp",
       ubicacion: "Location",
@@ -393,8 +393,8 @@ export const inicio: Record<Idioma, TextosInicio> = {
     },
     bandaFinal: {
       titulo: "Does your business have processes that could be automated?",
-      descripcion: "Book a 20-minute call. We review one specific process and tell you whether it is worth automating.",
-      ctaPrimario: "Book a 20-minute call →",
+      descripcion: "Book a call. We review one specific process and tell you whether it is worth automating.",
+      ctaPrimario: "Book a call →",
       ctaSecundario: "See more cases",
     },
   },

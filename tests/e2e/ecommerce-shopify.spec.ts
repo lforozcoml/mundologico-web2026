@@ -474,7 +474,7 @@ test.describe("Página /productos/ecommerce-shopify", () => {
     const banda = titulo.locator("xpath=../..");
     const secundario = banda.getByRole("link", { name: bandaFinal.ctaSecundario.label });
     await expect(secundario).toHaveAttribute("href", bandaFinal.ctaSecundario.href);
-    await expect(banda.getByRole("link", { name: "Agenda una llamada de 20 minutos →" })).toHaveAttribute("href", CALENDARIO_URL);
+    await expect(banda.getByRole("link", { name: "Agenda una llamada →" })).toHaveAttribute("href", CALENDARIO_URL);
     await secundario.click();
     await expect(page).toHaveURL(/#preguntas$/);
     const faqSeccion = page.locator(`section#${faq.id}`);

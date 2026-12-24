@@ -45,8 +45,8 @@ export const textosDemos: Record<Idioma, TextosDemos> = {
     video: { titulo: (demo) => `Video: ${demo}` },
     cta: {
       titulo: "¿Ves algo parecido a lo que pasa en tu empresa?",
-      texto: "Cuéntanos qué proceso te quita más tiempo. En 20 minutos lo revisamos y te decimos si vale la pena automatizarlo.",
-      agendar: "Agendar llamada de 20 minutos",
+      texto: "Cuéntanos qué proceso te quita más tiempo. Lo revisamos en una llamada y te decimos si vale la pena automatizarlo.",
+      agendar: "Agendar llamada",
       diagnostico: "Pedir un Diagnóstico de automatización",
       explicacion:
         "El Diagnóstico es el primer paso: mapeamos un proceso de tu empresa, priorizamos qué automatizar primero y qué impacto esperar.",
@@ -75,8 +75,8 @@ export const textosDemos: Record<Idioma, TextosDemos> = {
     video: { titulo: (demo) => `Video: ${demo}` },
     cta: {
       titulo: "Does this look like something happening in your business?",
-      texto: "Tell us which process takes up most of your time. In 20 minutes we'll review it and tell you whether it's worth automating.",
-      agendar: "Book a 20-minute call",
+      texto: "Tell us which process takes up most of your time. We'll review it on a call and tell you whether it's worth automating.",
+      agendar: "Book a call",
       diagnostico: "Request an Automation Diagnostic",
       explicacion:
         "The Diagnostic is the first step: we map one of your processes, prioritize what to automate first and what impact to expect.",

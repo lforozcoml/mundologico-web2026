@@ -110,7 +110,7 @@ describe("diccionarios", () => {
   test("ecommerce en inglés: términos fijos y sin 'campaign' en soporte", () => {
     const todo = textos(ecommerce.en).join(" ").toLowerCase();
     for (const t of [
-      "20-minute call",
+      "book a call",
       "free of charge",
       "Store Review",
       "30-, 60- and 90-day plan",
