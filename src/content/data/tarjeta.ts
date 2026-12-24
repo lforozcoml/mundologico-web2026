@@ -25,9 +25,11 @@ export type TarjetaPersona = Comunes & {
   nombre: string;
   apellidos: string;
   cargo?: string;
-  /** Referencia bíblica personal al pie de la tarjeta, solo la cita. No va en el .vcf. */
-  referencia?: { es: string; en: string };
+  /** Referencia bíblica personal al pie de la tarjeta: solo la cita, con enlace al versículo. No va en el .vcf. */
+  referencia?: { es: Referencia; en: Referencia };
 };
+
+type Referencia = { cita: string; url: string };
 
 export type TarjetaEmpresa = Comunes & { tipo: "empresa" };
 
@@ -56,7 +58,10 @@ const personas: TarjetaPersona[] = [
     nombre: "Federico",
     apellidos: "Orozco Galeano",
     cargo: "CEO",
-    referencia: { es: "1 Juan 5:13", en: "1 John 5:13" },
+    referencia: {
+      es: { cita: "1 Juan 5:13", url: "https://www.bible.com/es/bible/149/1JN.5.13.RVR1960" },
+      en: { cita: "1 John 5:13", url: "https://www.bible.com/bible/1/1JN.5.13.KJV" },
+    },
     empresa: EMPRESA,
     celular: "+573128315581",
     email: "lforozco@mundologico.com",
@@ -98,7 +103,10 @@ function erroresDe(t: Tarjeta): string[] {
     if (!t.nombre.trim()) e.push("nombre vacío");
     if (!t.apellidos.trim()) e.push("apellidos vacíos");
     if (t.cargo !== undefined && !t.cargo.trim()) e.push("cargo vacío (quitarlo si no aplica)");
-    if (t.referencia && (!t.referencia.es.trim() || !t.referencia.en.trim())) e.push("referencia vacía (quitarla si no aplica)");
+    for (const r of t.referencia ? [t.referencia.es, t.referencia.en] : []) {
+      if (!r.cita.trim()) e.push("referencia vacía (quitarla si no aplica)");
+      if (!URL.canParse(r.url) || new URL(r.url).protocol !== "https:") e.push(`url de la referencia "${r.url}" no es válida`);
+    }
   }
   if (!E164.test(t.celular)) e.push(`celular "${t.celular}" no es E.164`);
   if (!EMAIL.test(t.email)) e.push(`email "${t.email}" no es válido`);

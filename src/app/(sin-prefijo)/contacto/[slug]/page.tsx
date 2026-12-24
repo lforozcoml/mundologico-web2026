@@ -143,7 +143,16 @@ export default async function TarjetaPage({ params, searchParams }: Props) {
           </a>
         </p>
         {tarjeta.tipo === "persona" && tarjeta.referencia && (
-          <p className="mt-4 text-center text-xs text-white/60">{tarjeta.referencia[idioma]}</p>
+          <p className="mt-2 text-center">
+            <a
+              href={tarjeta.referencia[idioma].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center px-3 text-xs text-white/60 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mundo-teal"
+            >
+              {tarjeta.referencia[idioma].cita}
+            </a>
+          </p>
         )}
       </div>
     </main>
