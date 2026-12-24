@@ -61,6 +61,7 @@ export default async function TarjetaPage({ params, searchParams }: Props) {
   const query = await searchParams;
   const idioma = idiomaDe(query);
   const tx = textosTarjeta[idioma];
+  const cargo = tarjeta.tipo === "persona" ? ((idioma === "en" && tarjeta.cargoEn) || tarjeta.cargo) : undefined;
 
   const secundarios: Boton[] = [
     { accion: "llamar", label: tx.llamar, href: d.telHref, icon: Phone, externo: false },
@@ -88,7 +89,7 @@ export default async function TarjetaPage({ params, searchParams }: Props) {
         <h1 className="text-4xl font-black leading-tight">{d.nombreVisible}</h1>
         {tarjeta.tipo === "persona" && (
           <p className="mt-2 text-lg text-white/80">
-            {tarjeta.cargo ? `${tarjeta.cargo} · ${tarjeta.empresa}` : tarjeta.empresa}
+            {cargo ? `${cargo} · ${tarjeta.empresa}` : tarjeta.empresa}
           </p>
         )}
         <p className="mt-1 text-base text-mundo-teal font-medium">{tx.lema}</p>

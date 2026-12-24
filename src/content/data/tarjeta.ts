@@ -25,6 +25,8 @@ export type TarjetaPersona = Comunes & {
   nombre: string;
   apellidos: string;
   cargo?: string;
+  /** Cargo en la versión en inglés. Si falta, se muestra `cargo`. El .vcf siempre usa `cargo`. */
+  cargoEn?: string;
   /** Referencia bíblica personal al pie de la tarjeta, solo la cita. No va en el .vcf. */
   referencia?: { es: string; en: string };
 };
@@ -55,7 +57,8 @@ const personas: TarjetaPersona[] = [
     slug: "federico-orozco",
     nombre: "Federico",
     apellidos: "Orozco Galeano",
-    cargo: "CEO",
+    cargo: "Director de Soluciones",
+    cargoEn: "Director of Solutions",
     referencia: { es: "1 Juan 5:13", en: "1 John 5:13" },
     empresa: EMPRESA,
     celular: "+573128315581",
@@ -98,6 +101,7 @@ function erroresDe(t: Tarjeta): string[] {
     if (!t.nombre.trim()) e.push("nombre vacío");
     if (!t.apellidos.trim()) e.push("apellidos vacíos");
     if (t.cargo !== undefined && !t.cargo.trim()) e.push("cargo vacío (quitarlo si no aplica)");
+    if (t.cargoEn !== undefined && !t.cargoEn.trim()) e.push("cargoEn vacío (quitarlo si no aplica)");
     if (t.referencia && (!t.referencia.es.trim() || !t.referencia.en.trim())) e.push("referencia vacía (quitarla si no aplica)");
   }
   if (!E164.test(t.celular)) e.push(`celular "${t.celular}" no es E.164`);

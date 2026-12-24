@@ -40,6 +40,13 @@ test.describe("Tag NFC original", () => {
     await expect(page.getByRole("link", { name: "WhatsApp", exact: true })).toHaveAttribute("href", "https://wa.me/573128315581");
   });
 
+  test("cargo de Federico en español y en inglés", async ({ page }) => {
+    await page.goto("/contacto/federico-orozco");
+    await expect(page.getByText("Director de Soluciones · Mundo Lógico SAS", { exact: true })).toBeVisible();
+    await page.goto("/contacto/federico-orozco?lang=en");
+    await expect(page.getByText("Director of Solutions · Mundo Lógico SAS", { exact: true })).toBeVisible();
+  });
+
   test("la referencia sale en el idioma de la página y solo en su tarjeta", async ({ page }) => {
     await page.goto("/contacto/federico-orozco");
     await expect(page.getByText("1 Juan 5:13", { exact: true })).toBeVisible();
@@ -64,7 +71,7 @@ test.describe("Tag NFC original", () => {
         "N:Orozco Galeano;Federico;;;",
         "FN:Federico Orozco Galeano",
         "ORG:Mundo Lógico SAS",
-        "TITLE:CEO",
+        "TITLE:Director de Soluciones",
         "TEL;TYPE=CELL:+573128315581",
         "EMAIL;TYPE=INTERNET:lforozco@mundologico.com",
         "URL:https://mundologico.com",
