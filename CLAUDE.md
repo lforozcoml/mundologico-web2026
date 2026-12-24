@@ -98,7 +98,7 @@ Página `/productos/ecommerce-shopify`. Todo el contenido sale de `src/content/d
 
 **Términos fijos** (usar siempre igual en toda la página):
 
-- "llamada de 20 minutos, sin costo"
+- "llamada, sin costo" (sin duración: la fija la agenda de Facilito)
 - "Revisión de tienda" con seis frentes
 - "plan a 30, 60 y 90 días"
 - "paquete mensual de horas"

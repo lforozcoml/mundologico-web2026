@@ -101,7 +101,7 @@ test("?lang=en cambia el idioma y el selector conserva src", async ({ page }) =>
   await expect(page).toHaveURL(new RegExp(`${RUTA}\\?src=rueda-2026-11&lang=en$`));
   await expect(page.locator("h1")).toHaveText(EN.hero.titulo);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("link", { name: EN.cta.agendar })).toBeVisible();
+  await expect(page.locator('[data-cta="demos-agendar"]', { hasText: EN.cta.agendar })).toBeVisible();
   const selectorEn = page.getByRole("navigation", { name: EN.selectorIdioma });
   await expect(selectorEn.getByRole("link", { name: "Español" })).toHaveAttribute("href", `${RUTA}?src=rueda-2026-11`);
 });
@@ -116,7 +116,7 @@ test("eventos: demos_vista, demo_click, demo_cta_click y cta_agenda_click sin da
     { event: "demo_click", demo_id: "whatsapp-medellin", tipo: "whatsapp", idioma: "en" },
   ]);
 
-  const agendar = page.getByRole("link", { name: EN.cta.agendar });
+  const agendar = page.locator('[data-cta="demos-agendar"]', { hasText: EN.cta.agendar });
   await expect(agendar).toHaveAttribute("href", CALENDARIO_URL);
   await agendar.click();
   await page.getByRole("link", { name: EN.cta.diagnostico }).click();
@@ -193,7 +193,7 @@ test("captura plegada: no envía sin consentimiento y envía con fuente que incl
 
 test("botón fijo de agendar en móvil sin tapar el botón de WhatsApp ni el final de la página", async ({ page }) => {
   await page.goto(RUTA);
-  const fijo = page.getByRole("link", { name: ES.botonFijo, exact: true });
+  const fijo = page.locator('[data-cta="demos-agendar-fijo"]', { hasText: ES.botonFijo });
   await expect(fijo).toBeVisible();
   await expect(fijo).toHaveAttribute("href", CALENDARIO_URL);
   const topFijo = async () => (await fijo.boundingBox())!.y;

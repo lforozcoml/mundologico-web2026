@@ -10,9 +10,9 @@ type Props = {
 
 export function CtaBand({
   titulo = "¿Tu negocio tiene procesos que se pueden automatizar?",
-  descripcion = "Agenda una llamada de 20 minutos. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
+  descripcion = "Agenda una llamada. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
   // TODO: Cal.com
-  ctaPrimario = { label: "Agenda una llamada de 20 minutos →", href: CALENDARIO_URL },
+  ctaPrimario = { label: "Agenda una llamada →", href: CALENDARIO_URL },
   ctaSecundario = { label: "Ver más casos", href: "/casos" },
 }: Props) {
   return (

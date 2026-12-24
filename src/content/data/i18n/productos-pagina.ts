@@ -358,7 +358,7 @@ export const productosPagina: Record<Idioma, TextosProductosPagina> = {
     bandaFinal: {
       titulo: "¿Cuál de estos productos es para tu empresa?",
       descripcion:
-        "Agenda una llamada de 20 minutos. Revisamos un proceso concreto y te decimos qué producto encaja mejor con tu operación.",
+        "Agenda una llamada. Revisamos un proceso concreto y te decimos qué producto encaja mejor con tu operación.",
       ctaSecundario: "Ver casos de éxito",
     },
   },
@@ -389,7 +389,7 @@ export const productosPagina: Record<Idioma, TextosProductosPagina> = {
     bandaFinal: {
       titulo: "Which of these products is right for your company?",
       descripcion:
-        "Book a 20-minute call. We review one specific process and tell you which product best fits your operation.",
+        "Book a call. We review one specific process and tell you which product best fits your operation.",
       ctaSecundario: "See case studies",
     },
   },

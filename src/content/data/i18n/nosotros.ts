@@ -72,7 +72,7 @@ export const nosotros: Record<Idioma, TextosNosotros> = {
     bandaFinal: {
       titulo: "¿Listo para trabajar juntos?",
       descripcion:
-        "Agenda una llamada de 20 minutos. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
+        "Agenda una llamada. Revisamos un proceso concreto y te decimos si vale la pena automatizarlo.",
       ctaSecundario: "Ver casos de éxito",
     },
   },
@@ -118,7 +118,7 @@ export const nosotros: Record<Idioma, TextosNosotros> = {
     ],
     bandaFinal: {
       titulo: "Ready to work together?",
-      descripcion: "Book a 20-minute call. We review one specific process and tell you whether it is worth automating.",
+      descripcion: "Book a call. We review one specific process and tell you whether it is worth automating.",
       ctaSecundario: "See case studies",
     },
   },

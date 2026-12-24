@@ -120,7 +120,7 @@ export const hero = {
   h1: "Una tienda en Shopify que vende bien y no complica tu operación",
   subtitulo:
     "Cuando una tienda crece, aparecen los pedidos copiados a mano, los pagos que no cuadran y la atención que no da abasto. Construimos y optimizamos tiendas en Shopify pensando en lo que pasa después de la compra.",
-  ctaPrincipal: "Agenda una llamada de 20 minutos →",
+  ctaPrincipal: "Agenda una llamada →",
   ctaSecundario: { label: "Ver cómo revisamos una tienda", href: "#revision" },
   apoyo: "Sin costo. Revisamos tu caso y te decimos si podemos ayudarte.",
   lineaApoyo: "Desarrollamos tiendas en Shopify desde 2022, con operación en pesos y en dólares.",
@@ -300,7 +300,7 @@ export const revision = {
     },
   ] satisfies PasoPlan[],
   nota: "Trabajamos con acceso de colaborador y permisos mínimos. No cambiamos nada sin tu aprobación.",
-  cta: "Agenda una llamada de 20 minutos →",
+  cta: "Agenda una llamada →",
   apoyo: "La llamada no tiene costo. Ahí definimos si la revisión es lo que tu tienda necesita.",
 } as const;
 
@@ -414,7 +414,7 @@ export const soporte = {
     aparte: "Funcionalidades nuevas: se cotizan aparte",
   },
   cta: "Hablemos del soporte de tu tienda →",
-  apoyo: "La llamada de 20 minutos no tiene costo.",
+  apoyo: "La llamada no tiene costo.",
 } as const;
 
 const tiendas: Tienda[] = [
@@ -522,7 +522,7 @@ export const entrada = {
 export const bandaFinal = {
   titulo: "¿Tienes una tienda en Shopify o vas a abrir una?",
   descripcion:
-    "Agenda una llamada de 20 minutos. Revisamos tu caso y te decimos qué conviene hacer primero y si podemos ayudarte.",
+    "Agenda una llamada. Revisamos tu caso y te decimos qué conviene hacer primero y si podemos ayudarte.",
   ctaSecundario: { label: "Ver preguntas frecuentes", href: "#preguntas" },
 } as const;
 

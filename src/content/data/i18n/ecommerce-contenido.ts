@@ -4,7 +4,7 @@
  * "ecommerce" esté en PENDIENTES_REVISION_EN.
  *
  * Términos fijos en inglés (equivalentes de los términos fijos del español, CLAUDE.md):
- * - "20-minute call, free of charge"
+ * - "call, free of charge"
  * - "Store Review" en six areas
  * - "30-, 60- and 90-day plan"
  * - "monthly hours package"
@@ -127,7 +127,7 @@ const en: ContenidoEcommerce = {
     h1: "A Shopify store that sells well and doesn't complicate your operation",
     subtitulo:
       "As a store grows, so do the orders copied by hand, the payments that don't reconcile and the customer service that can't keep up. We build and optimize Shopify stores with what happens after the purchase in mind.",
-    ctaPrincipal: "Book a 20-minute call →",
+    ctaPrincipal: "Book a call →",
     ctaSecundario: { label: "See how we review a store", href: "#revision" },
     apoyo: "Free of charge. We review your case and tell you whether we can help.",
     lineaApoyo: "We have been building Shopify stores since 2022, operating in Colombian pesos and US dollars.",
@@ -287,7 +287,7 @@ const en: ContenidoEcommerce = {
       { titulo: "Days 61 to 90", texto: "Deeper changes and, if it applies, connecting the operation behind the store." },
     ],
     nota: "We work with collaborator access with minimum permissions. We don't change anything without your approval.",
-    cta: "Book a 20-minute call →",
+    cta: "Book a call →",
     apoyo: "The call is free of charge. In it we decide whether a review is what your store needs.",
   },
   operacion: {
@@ -343,7 +343,7 @@ const en: ContenidoEcommerce = {
       aparte: "New features: quoted separately",
     },
     cta: "Let's talk about your store's support →",
-    apoyo: "The 20-minute call is free of charge.",
+    apoyo: "The call is free of charge.",
   },
   tiendasSeccion: {
     id: "tiendas",
@@ -353,7 +353,7 @@ const en: ContenidoEcommerce = {
   bandaFinal: {
     titulo: "Do you have a Shopify store, or are you about to open one?",
     descripcion:
-      "Book a 20-minute call. We review your case and tell you what to do first and whether we can help.",
+      "Book a call. We review your case and tell you what to do first and whether we can help.",
     ctaSecundario: { label: "See frequently asked questions", href: "#preguntas" },
   },
   faq: {
@@ -459,7 +459,7 @@ const en: ContenidoEcommerce = {
     despuesCompraAria: "What happens after the purchase",
     servicios: { Desarrollo: "Development", "Soporte mensual": "Monthly support" },
     migas: { inicio: "Home", productos: "Products" },
-    bandaCtaPrimario: "Book a 20-minute call →",
+    bandaCtaPrimario: "Book a call →",
   },
 };
 
