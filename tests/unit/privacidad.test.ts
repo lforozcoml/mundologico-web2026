@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { describe, test } from "node:test";
 import { cookies } from "../../src/content/data/i18n/cookies.ts";
 import { textosAgenteVoz } from "../../src/content/data/demo-agente-voz.ts";
@@ -28,6 +29,17 @@ describe("política de privacidad", () => {
     for (const [campo, valor] of Object.entries(politica.porConfirmar)) {
       if (valor === null) assert.ok(texto.includes(`[Pendiente: ${campo}]`), campo);
     }
+  });
+
+  test("la dirección sale de DIRECCION_RESPONSABLE; vacía queda pendiente", () => {
+    const pintar = (valor: string) =>
+      execFileSync(
+        process.execPath,
+        ["--no-warnings", "--input-type=module", "-e", 'import("./src/content/data/privacidad.ts").then((m) => console.log(m.textoPolitica()))'],
+        { env: { ...process.env, DIRECCION_RESPONSABLE: valor }, encoding: "utf8" },
+      );
+    assert.match(pintar("Calle Ficticia 1"), /Dirección: Calle Ficticia 1, Medellín, Colombia/);
+    assert.match(pintar("  "), /Dirección: \[Pendiente: dirección física\]/);
   });
 
   test("sin raya larga", () => assert.ok(!texto.includes(String.fromCharCode(0x2014))));

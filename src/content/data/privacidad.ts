@@ -11,7 +11,8 @@ import { site } from "./site.ts";
 
 const DATOS_POR_CONFIRMAR: Record<string, string | null> = {
   "NIT": "900017453-2",
-  "dirección física": null,
+  // Variable de entorno y no texto fijo: el repositorio es público. Se fija en el build.
+  "dirección física": process.env.DIRECCION_RESPONSABLE?.trim() || null,
   // Debe coincidir con la retención configurada en cada agente de ElevenLabs (sin límite por defecto).
   "plazo de conservación de grabaciones de voz": "hasta noventa (90) días desde la conversación",
   "fecha de entrada en vigencia": null,
