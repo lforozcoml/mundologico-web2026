@@ -104,7 +104,7 @@ function payloadMake(data: ContactData, timestamp: string, leadId: string): Cont
 
 /**
  * Orden: validar, Turnstile, enviar a Make. Make es quien guarda el lead
- * (hoy en Google Sheets, escenario "Form-Web Mundo Logico") y manda los correos.
+ * (hoy en Airtable, escenario "Form-Web Mundo Logico") y manda los correos.
  */
 export async function POST(req: NextRequest) {
   const ip =
