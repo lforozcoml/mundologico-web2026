@@ -10,7 +10,7 @@
 import { site } from "./site.ts";
 
 const DATOS_POR_CONFIRMAR: Record<string, string | null> = {
-  "NIT": null,
+  "NIT": "900017453-2",
   "dirección física": null,
   "persona o área encargada": null,
   // Debe coincidir con la retención configurada en cada agente de ElevenLabs (sin límite por defecto).
