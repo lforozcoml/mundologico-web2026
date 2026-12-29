@@ -163,6 +163,8 @@ test("?lang=en: textos en inglés, agente en inglés y aviso en inglés registra
   await expect(page.getByRole("button", { name: TX_EN.terminar })).toBeVisible();
   await expect.poll(() => el.urls.length).toBe(1);
   expect(el.urls[0]).toContain("agent_id=agente_saludo_en_de_prueba");
+  // El primer mensaje llega un instante después de abrir el socket.
+  await expect.poll(() => el.mensajes[0]?.type).toBe("conversation_initiation_client_data");
   expect(JSON.stringify(el.mensajes[0])).toContain('"user_name":"visitor"');
   const nuevas = (await autorizaciones(page)).slice(antes);
   expect(nuevas[0]?.cuerpo).toMatchObject({ codigo: "k7f3q2ab", version_aviso: VERSION_AVISO_SALUDO_EN });

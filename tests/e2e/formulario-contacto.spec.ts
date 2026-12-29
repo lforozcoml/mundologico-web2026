@@ -6,6 +6,8 @@ import { CAMPOS_MAKE, UUID_RE, emailUnico, enviosMake, preparar, scrollHorizonta
 
 async function llenar(page: Page, email: string, { consentir = true } = {}) {
   const form = page.locator("section#contacto form");
+  // El botón dice "Enviar mensaje" cuando ya hay token, o sea con la página hidratada. Lo que se escribe antes lo borra React.
+  await expect(form.getByRole("button", { name: BOTON })).toBeVisible();
   await form.getByLabel("Nombres").fill("Ana");
   await form.getByLabel("Apellidos").fill("Gómez");
   await form.getByLabel("Empresa").fill("Tienda Prueba");
@@ -100,6 +102,8 @@ for (const [idioma, path] of [["es", "/"], ["en", "/en"]] as const) {
     expect(await scrollHorizontal(page)).toBe(false);
 
     const email = emailUnico(`home-exito-${idioma}`);
+    // Igual que en llenar(): esperar a que la página esté hidratada.
+    await expect(form.getByRole("button", { name: t.enviar })).toBeVisible();
     await form.getByLabel(t.nombres).fill("Ana");
     await form.getByLabel(t.apellidos).fill("Gómez");
     await form.locator('[name="email"]').fill(email);
