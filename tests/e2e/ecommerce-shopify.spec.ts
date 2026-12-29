@@ -73,6 +73,10 @@ test.describe("Página /productos/ecommerce-shopify", () => {
   test.beforeEach(async ({ page }) => sinBanner(page));
 
   test("responde 200, un solo H1, canonical propio y sin errores de consola", async ({ page }) => {
+    // GTM y Sentry están bloqueados en las pruebas (playwright.config.ts): sin esto, el bloqueo cuenta como error de consola.
+    await page.route(/googletagmanager\.com|\.sentry\.io/, (route) =>
+      route.fulfill({ contentType: "application/javascript", body: "" }),
+    );
     const errores: string[] = [];
     page.on("console", (m) => m.type() === "error" && errores.push(m.text()));
     page.on("pageerror", (e) => errores.push(e.message));

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { derivados, tarjetas, type Tarjeta } from "../../src/content/data/tarjeta";
+import { preparar } from "./support/contacto";
 
 /** URL grabada en el primer tag NFC. No debe romperse nunca. */
 const URL_TAG_ORIGINAL = "/contacto?src=nfc";
@@ -86,6 +87,8 @@ test.describe("Tag NFC original", () => {
 for (const t of tarjetas) {
   test.describe(`Tarjeta ${t.slug}`, () => {
     test("carga con los 4 botones, enlaces y robots correctos", async ({ page }) => {
+      // Turnstile simulado: si el real no carga, la captura muestra un segundo enlace "WhatsApp".
+      await preparar(page);
       const res = await page.goto(`${derivados(t).ruta}?src=nfc`);
       expect(res?.status()).toBe(200);
       await revisarTarjeta(page, t);
