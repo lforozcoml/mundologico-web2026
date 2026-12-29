@@ -12,6 +12,7 @@ import {
   normalizarPagina,
   MENSAJE_DEMOS,
   partirNombre,
+  telefonoAE164,
   validateContact,
 } from "../../src/lib/contact.ts";
 
@@ -107,6 +108,52 @@ describe("validateContact", () => {
     assert.equal(kind({ nombre: "" }), "invalid");
     assert.equal(kind({ turnstileToken: "" }), "invalid");
     assert.equal(validateContact(null).kind, "invalid");
+  });
+});
+
+describe("consentimientoComercial", () => {
+  test("solo true exacto cuenta como true; lo demás queda en false sin rechazar el envío", () => {
+    const casos: [unknown, boolean][] = [
+      [true, true], [false, false], [undefined, false], ["true", false], [1, false], [null, false],
+    ];
+    for (const [consentimientoComercial, esperado] of casos) {
+      const r = validateContact(envio({ consentimientoComercial }));
+      assert.equal(r.kind, "ok", String(consentimientoComercial));
+      if (r.kind === "ok") assert.equal(r.data.consentimientoComercial, esperado, String(consentimientoComercial));
+    }
+  });
+
+  test("no reemplaza la autorización obligatoria", () => {
+    assert.equal(kind({ consentimiento: false, consentimientoComercial: true }), "invalid");
+  });
+});
+
+describe("telefonoAE164", () => {
+  const casos: [string, string, "es" | "en", string][] = [
+    ["celular colombiano sin +57", "300 123 4567", "es", "+573001234567"],
+    ["celular colombiano con +57", "+57 (300) 123-4567", "es", "+573001234567"],
+    ["celular colombiano con 57 sin +", "57 300 123 4567", "es", "+573001234567"],
+    ["número de EE.UU. con +1", "+1 (415) 555-0123", "en", "+14155550123"],
+    ["número de EE.UU. con +1 en la página en español", "+1 415 555 0123", "es", "+14155550123"],
+    ["10 dígitos en inglés: no se adivina el país", "3001234567", "en", ""],
+    ["57 sin + en inglés: no se adivina el país", "573001234567", "en", ""],
+    ["fijo sin indicativo", "604 123 4567", "es", ""],
+    ["fijo local de 7 dígitos", "123 4567", "es", ""],
+    ["vacío", "", "es", ""],
+    ["+ seguido de 0", "+0573001234567", "es", ""],
+    ["+ con menos de 8 dígitos", "+1234567", "es", ""],
+    ["+ con 8 dígitos", "+12345678", "es", "+12345678"],
+    ["+ con 15 dígitos", "+123456789012345", "es", "+123456789012345"],
+    ["+ con más de 15 dígitos", "+1234567890123456", "es", ""],
+    ["más de un +", "+57+3001234567", "es", ""],
+  ];
+  for (const [nombre, telefono, idioma, esperado] of casos) {
+    test(nombre, () => assert.equal(telefonoAE164(telefono, idioma), esperado));
+  }
+
+  test("el teléfono original se conserva tal como lo escribió la persona", () => {
+    const r = validateContact(envio({ telefono: "300 123-4567" }));
+    assert.equal(r.kind === "ok" && r.data.telefono, "300 123-4567");
   });
 });
 

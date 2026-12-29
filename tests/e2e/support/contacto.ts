@@ -35,6 +35,20 @@ export async function preparar(page: Page) {
   );
 }
 
+/** Los 16 campos exactos que recibe Make: los 12 de siempre más los 4 del CRM. */
+export const CAMPOS_MAKE = [
+  "nombre", "apellidos", "empresa", "email", "interes", "mensaje", "origen", "timestamp",
+  "telefono", "fuente", "consentimiento", "idioma",
+  "leadId", "telefonoE164", "consentimientoComercial", "versionConsentimiento",
+].sort();
+
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+/** true si la página se puede desplazar hacia los lados. */
+export async function scrollHorizontal(page: Page): Promise<boolean> {
+  return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+}
+
 /** Lo que recibió Make para ese email. */
 export async function enviosMake(page: Page, email: string): Promise<EnvioMake[]> {
   const res = await page.request.get(`${SIMULADOS}/__registro?email=${encodeURIComponent(email)}`);

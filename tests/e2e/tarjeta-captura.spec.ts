@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CALENDARIO_URL } from "../../src/content/data/site";
 import { textosTarjeta } from "../../src/content/data/tarjeta-textos";
-import { MENSAJE_TARJETA } from "../../src/lib/contact";
-import { emailUnico, enviosMake, eventos, preparar } from "./support/contacto";
+import { MENSAJE_TARJETA, VERSION_CONSENTIMIENTO } from "../../src/lib/contact";
+import { CAMPOS_MAKE, UUID_RE, emailUnico, enviosMake, eventos, preparar, scrollHorizontal } from "./support/contacto";
 
 const RUTA = "/contacto/federico-orozco";
 const ES = textosTarjeta.es;
@@ -14,12 +14,22 @@ function bloque(page: Page) {
   return page.getByRole("region", { name: /Déjanos tus datos|Leave your details/ });
 }
 
+/** Casilla obligatoria (autorización de datos). */
+function autorizacion(page: Page, t: typeof ES) {
+  return bloque(page).getByRole("checkbox", { name: t.captura.consentimientoAntes });
+}
+
+/** Casilla opcional (información comercial). */
+function comercial(page: Page, t: typeof ES) {
+  return bloque(page).getByRole("checkbox", { name: t.captura.consentimientoComercial });
+}
+
 /** Llena el bloque y espera el tiempo mínimo que exige el servidor. */
 async function llenar(page: Page, t: typeof ES, nombre: string, email: string, { consentir = true } = {}) {
   const b = bloque(page);
   await b.getByLabel(t.captura.nombre).fill(nombre);
-  await b.getByLabel(t.captura.email).fill(email);
-  if (consentir) await b.getByRole("checkbox").check();
+  await b.getByLabel(t.captura.email, { exact: true }).fill(email);
+  if (consentir) await autorizacion(page, t).check();
   await page.waitForTimeout(3200);
   return b;
 }
@@ -29,8 +39,10 @@ test("muestra el bloque de captura con casilla sin marcar, enlace a la política
   const b = bloque(page);
   await expect(b.getByRole("heading", { level: 2 })).toHaveText(ES.captura.titulo);
   await expect(b.getByLabel(ES.captura.nombre)).toBeVisible();
-  await expect(b.getByLabel(ES.captura.email)).toBeVisible();
-  await expect(b.getByRole("checkbox")).not.toBeChecked();
+  await expect(b.getByLabel(ES.captura.email, { exact: true })).toBeVisible();
+  await expect(autorizacion(page, ES)).not.toBeChecked();
+  await expect(comercial(page, ES)).not.toBeChecked();
+  await expect(comercial(page, ES)).not.toHaveAttribute("required");
   await expect(b.getByRole("link", { name: ES.captura.consentimientoEnlace })).toHaveAttribute("href", "/privacidad");
   // Teléfono y mensaje están colapsados hasta que la persona los abre.
   await expect(b.getByLabel(ES.captura.telefono)).toBeHidden();
@@ -38,7 +50,7 @@ test("muestra el bloque de captura con casilla sin marcar, enlace a la política
   await expect(b.getByLabel(ES.captura.telefono)).toBeVisible();
   // Tamaño táctil mínimo de los campos.
   for (const campo of [ES.captura.nombre, ES.captura.email, ES.captura.telefono]) {
-    expect((await b.getByLabel(campo).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await b.getByLabel(campo, { exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
   expect(await page.locator("h1").count()).toBe(1);
 });
@@ -50,8 +62,11 @@ test("sin consentimiento no envía", async ({ page }) => {
   const boton = b.getByRole("button", { name: ES.captura.enviar });
   await expect(boton).toBeDisabled();
   await expect(b.getByText(ES.captura.consentimientoAyuda)).toBeVisible();
-  await b.getByRole("checkbox").check();
-  await b.getByRole("checkbox").uncheck();
+  // La casilla comercial no reemplaza la autorización.
+  await comercial(page, ES).check();
+  await expect(boton).toBeDisabled();
+  await autorizacion(page, ES).check();
+  await autorizacion(page, ES).uncheck();
   await expect(b.getByRole("alert")).toHaveText(ES.captura.consentimientoError);
   await expect(boton).toBeDisabled();
   expect(await enviosMake(page, email)).toHaveLength(0);
@@ -82,7 +97,12 @@ test("?src=nfc: llega a Make con fuente nfc, nombre partido y valores por defect
     fuente: "nfc / federico-orozco",
     consentimiento: true,
     idioma: "es",
+    telefonoE164: "",
+    consentimientoComercial: false,
+    versionConsentimiento: VERSION_CONSENTIMIENTO,
   });
+  expect(Object.keys(envio.cuerpo).sort()).toEqual(CAMPOS_MAKE);
+  expect(envio.cuerpo.leadId).toMatch(UUID_RE);
 
   // generate_lead sin datos personales.
   expect(await eventos(page, "generate_lead")).toEqual([
@@ -93,7 +113,7 @@ test("?src=nfc: llega a Make con fuente nfc, nombre partido y valores por defect
   expect(page.url()).not.toContain("Ana");
 });
 
-test("?src=qr con teléfono y mensaje opcionales", async ({ page }) => {
+test("?src=qr con teléfono, mensaje y casilla comercial opcionales", async ({ page }) => {
   await page.goto(`${RUTA}?src=qr`);
   const email = emailUnico("tarjeta-qr");
   const b = bloque(page);
@@ -101,6 +121,7 @@ test("?src=qr con teléfono y mensaje opcionales", async ({ page }) => {
   await b.getByLabel(ES.captura.telefono).fill("+57 300 123 4567");
   await b.getByLabel(ES.captura.mensaje).fill("Hola");
   await llenar(page, ES, "Ana", email);
+  await comercial(page, ES).check();
   await b.getByRole("button", { name: ES.captura.enviar }).click();
   await expect(b.getByRole("status")).toBeVisible();
   const [envio] = await enviosMake(page, email);
@@ -110,6 +131,8 @@ test("?src=qr con teléfono y mensaje opcionales", async ({ page }) => {
     telefono: "+57 300 123 4567",
     mensaje: `${MENSAJE_TARJETA}: Hola`,
     fuente: "qr / federico-orozco",
+    telefonoE164: "+573001234567",
+    consentimientoComercial: true,
   });
 });
 
@@ -221,3 +244,15 @@ test("sin raya larga en los textos visibles de la tarjeta en ambos idiomas", asy
     expect(await page.locator("main").innerText()).not.toContain(String.fromCharCode(0x2014));
   }
 });
+
+for (const ruta of [RUTA, "/demos-ml"]) {
+  for (const [t, q] of [[ES, ""], [EN, "&lang=en"]] as const) {
+    test(`${ruta} a 375 px sin scroll horizontal con la casilla comercial (${q || "es"})`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      // En /demos-ml, ?interes=diagnostico abre el bloque de captura.
+      await page.goto(`${ruta}?interes=diagnostico${q}`);
+      await expect(comercial(page, t)).toBeVisible();
+      expect(await scrollHorizontal(page)).toBe(false);
+    });
+  }
+}

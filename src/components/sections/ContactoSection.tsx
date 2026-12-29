@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { site } from "@/content/data/site";
+import { CALENDARIO_URL, site } from "@/content/data/site";
 import { Turnstile } from "@/components/ui/Turnstile";
 import { CONTACT_LIMITS, ETIQUETA_INTERES, HONEYPOT_FIELD, INTERESES, interesDesdeParam } from "@/lib/contact";
 import { RUTA_DEMOS, hrefConIdioma } from "@/lib/enlaces";
@@ -20,6 +20,7 @@ export function ContactoSection({ idioma }: { idioma: Idioma }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consentimiento, setConsentimiento] = useState(false);
+  const [consentimientoComercial, setConsentimientoComercial] = useState(false);
   // El error de la casilla aparece cuando la persona la desmarca o sale de ella sin marcarla.
   const [consentimientoTocado, setConsentimientoTocado] = useState(false);
   const consentimientoError = consentimientoTocado && !consentimiento;
@@ -57,6 +58,7 @@ export function ContactoSection({ idioma }: { idioma: Idioma }) {
         // Se lee al enviar y no con useSearchParams: así el formulario sigue en el HTML estático del home.
         origen: new URLSearchParams(window.location.search).get("src") ?? "",
         consentimiento,
+        consentimientoComercial,
         idioma,
       },
       valor(HONEYPOT_FIELD),
@@ -110,14 +112,25 @@ export function ContactoSection({ idioma }: { idioma: Idioma }) {
                 <div className="text-5xl mb-4">✅</div>
                 <h3 className="text-xl font-bold text-mundo-dark mb-2">{tx.exitoTitulo}</h3>
                 <p className="text-gray-600">{tx.exitoTexto}</p>
+                <a
+                  href={CALENDARIO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cta="contacto-exito-agendar"
+                  className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-mundo-blue px-7 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-blue-700"
+                >
+                  {tx.agendar}
+                </a>
                 {hrefDemos && (
-                  <Link
-                    href={hrefDemos}
-                    data-cta="ver-demos"
-                    className="mt-4 inline-flex min-h-11 items-center font-semibold text-mundo-blue underline underline-offset-4"
-                  >
-                    {tx.verDemos}
-                  </Link>
+                  <div>
+                    <Link
+                      href={hrefDemos}
+                      data-cta="ver-demos"
+                      className="mt-4 inline-flex min-h-11 items-center font-semibold text-mundo-blue underline underline-offset-4"
+                    >
+                      {tx.verDemos}
+                    </Link>
+                  </div>
                 )}
               </div>
             ) : (
@@ -196,6 +209,20 @@ export function ContactoSection({ idioma }: { idioma: Idioma }) {
                       {tx.consentimientoError}
                     </p>
                   )}
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <input
+                    id="contacto-consentimiento-comercial"
+                    name="consentimientoComercial"
+                    type="checkbox"
+                    checked={consentimientoComercial}
+                    onChange={(e) => setConsentimientoComercial(e.target.checked)}
+                    className="mt-0.5 size-5 shrink-0 accent-mundo-blue"
+                  />
+                  <label htmlFor="contacto-consentimiento-comercial" className="text-[13px] leading-relaxed text-gray-600">
+                    {tx.consentimientoComercial}
+                  </label>
                 </div>
 
                 {/* Campo trampa: oculto para personas y lectores de pantalla; los bots lo llenan. */}

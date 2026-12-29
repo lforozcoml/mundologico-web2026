@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ETIQUETA_INTERES, INTERESES } from "../../src/lib/contact";
-import { emailUnico, enviosMake, preparar } from "./support/contacto";
+import { inicio } from "../../src/content/data/i18n/inicio";
+import { CALENDARIO_URL } from "../../src/content/data/site";
+import { ETIQUETA_INTERES, INTERESES, VERSION_CONSENTIMIENTO } from "../../src/lib/contact";
+import { CAMPOS_MAKE, UUID_RE, emailUnico, enviosMake, preparar, scrollHorizontal } from "./support/contacto";
 
 async function llenar(page: Page, email: string, { consentir = true } = {}) {
   const form = page.locator("section#contacto form");
@@ -32,6 +34,9 @@ test("selector con las opciones nuevas, casilla sin marcar y enlace a la políti
   expect(await selector.allTextContents()).toEqual(INTERESES.map((v) => ETIQUETA_INTERES[v]));
   const casilla = form.getByRole("checkbox", { name: /Autorizo a Mundo Lógico/ });
   await expect(casilla).not.toBeChecked();
+  const comercial = form.getByRole("checkbox", { name: inicio.es.contacto.consentimientoComercial });
+  await expect(comercial).not.toBeChecked();
+  await expect(comercial).not.toHaveAttribute("required");
   await expect(form.getByRole("link", { name: "política de privacidad" })).toHaveAttribute("href", "/privacidad");
   await expect(form.getByLabel(/Teléfono o WhatsApp/)).toHaveAttribute("autocomplete", "tel");
 });
@@ -49,10 +54,7 @@ test("flujo feliz: envía a Make el payload completo", async ({ page }) => {
   expect(envios[0].secreto).toBe("secreto-de-prueba");
   const make = envios[0].cuerpo;
   // Campos de antes, con el mismo nombre, más los nuevos.
-  expect(Object.keys(make).sort()).toEqual(
-    ["nombre", "apellidos", "empresa", "email", "interes", "mensaje", "origen", "timestamp",
-     "telefono", "fuente", "consentimiento", "idioma"].sort(),
-  );
+  expect(Object.keys(make).sort()).toEqual(CAMPOS_MAKE);
   expect(make).toMatchObject({
     nombre: "Ana",
     apellidos: "Gómez",
@@ -66,9 +68,59 @@ test("flujo feliz: envía a Make el payload completo", async ({ page }) => {
     consentimiento: true,
     // La home no manda idioma: el servidor lo guarda como "es".
     idioma: "es",
+    telefonoE164: "+573001234567",
+    // La casilla comercial es opcional y no se marcó.
+    consentimientoComercial: false,
+    versionConsentimiento: VERSION_CONSENTIMIENTO,
   });
   expect(String(make.timestamp)).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  expect(make.leadId).toMatch(UUID_RE);
 });
+
+test("con la casilla de información comercial llega true", async ({ page }) => {
+  await preparar(page);
+  await page.goto("/");
+  const email = emailUnico("home-comercial");
+  const form = await llenar(page, email);
+  await form.getByRole("checkbox", { name: inicio.es.contacto.consentimientoComercial }).check();
+  await form.getByRole("button", { name: BOTON }).click();
+  await expect(page.getByRole("heading", { name: "Mensaje recibido" })).toBeVisible();
+  expect((await enviosMake(page, email))[0].cuerpo).toMatchObject({ consentimiento: true, consentimientoComercial: true });
+});
+
+for (const [idioma, path] of [["es", "/"], ["en", "/en"]] as const) {
+  const t = inicio[idioma].contacto;
+  test(`${path} a 375 px: envío, botón de agendar en el éxito y sin scroll horizontal`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await preparar(page);
+    await page.goto(path);
+    const seccion = page.locator("section#contacto");
+    const form = seccion.locator("form");
+    await expect(form.getByRole("checkbox", { name: t.consentimientoComercial })).toBeVisible();
+    expect(await scrollHorizontal(page)).toBe(false);
+
+    const email = emailUnico(`home-exito-${idioma}`);
+    await form.getByLabel(t.nombres).fill("Ana");
+    await form.getByLabel(t.apellidos).fill("Gómez");
+    await form.locator('[name="email"]').fill(email);
+    await form.getByLabel(t.interes).selectOption("Otro");
+    await form.getByLabel(t.mensaje).fill("Mensaje de prueba largo.");
+    await form.getByRole("checkbox", { name: t.consentimientoAntes }).check();
+    await page.waitForTimeout(3200);
+    await form.getByRole("button", { name: t.enviar }).click();
+
+    await expect(seccion.getByRole("heading", { name: t.exitoTitulo })).toBeVisible();
+    await expect(seccion.getByText(t.exitoTexto)).toBeVisible();
+    const agendar = seccion.locator('[data-cta="contacto-exito-agendar"]');
+    await expect(agendar).toHaveText(t.agendar);
+    await expect(agendar).toHaveAttribute("href", CALENDARIO_URL);
+    await expect(agendar).toHaveAttribute("target", "_blank");
+    await expect(agendar).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(seccion.getByRole("link", { name: t.verDemos })).toBeVisible();
+    expect(await scrollHorizontal(page)).toBe(false);
+    expect((await enviosMake(page, email))[0].cuerpo).toMatchObject({ idioma, telefono: "", telefonoE164: "" });
+  });
+}
 
 test("sin consentimiento no se puede enviar y el error es accesible", async ({ page }) => {
   await preparar(page);

@@ -62,6 +62,13 @@ export const MAX_LINKS = 2;
 /** Nombre del campo trampa. Invisible para personas; los bots lo llenan. */
 export const HONEYPOT_FIELD = "website";
 
+/**
+ * Versión de los textos de autorización que vio la persona. Se cambia cada vez que cambie
+ * el texto de cualquiera de las dos casillas (datos o información comercial), en cualquier
+ * formulario o idioma. Va a Make como prueba de qué texto se aceptó.
+ */
+export const VERSION_CONSENTIMIENTO = "2026-12-29";
+
 /** Lo que el formulario manda a /api/contact. */
 export type ContactRequest = {
   nombre: string;
@@ -75,6 +82,8 @@ export type ContactRequest = {
   /** Valor crudo del query param `src`. El servidor lo normaliza a una Fuente. */
   origen: string;
   consentimiento: boolean;
+  /** Casilla opcional de información comercial. En el servidor solo true exacto cuenta como true. */
+  consentimientoComercial: boolean;
   /** Opcional. Cualquier valor fuera de IDIOMAS, o ausente, se guarda como "es". */
   idioma?: string;
   /**
@@ -100,6 +109,7 @@ export type ContactData = {
   mensaje: string;
   fuente: Fuente;
   consentimiento: true;
+  consentimientoComercial: boolean;
   idioma: Idioma;
   /** Slug con formato válido o null. Que la página exista lo revisa /api/contact. */
   pagina: string | null;
@@ -124,6 +134,13 @@ export type ContactPayload = {
   fuente: string;
   consentimiento: true;
   idioma: Idioma;
+  /** UUID del envío, el mismo de los logs de /api/contact. Un reintento lleva otro: no sirve para quitar duplicados. */
+  leadId: string;
+  /** Teléfono en formato internacional, o "" si no se puede determinar. Ver telefonoAE164. */
+  telefonoE164: string;
+  consentimientoComercial: boolean;
+  /** VERSION_CONSENTIMIENTO al momento del envío. */
+  versionConsentimiento: string;
 };
 
 export type ContactValidation =
@@ -203,6 +220,18 @@ export function telefonoValido(value: string): boolean {
   return value.replace(/\D/g, "").length >= CONTACT_LIMITS.telefonoMinDigitos;
 }
 
+/**
+ * Teléfono en formato internacional (E.164), o "" si no se puede determinar.
+ * Sin indicativo solo se reconoce el celular de Colombia, y solo en la página en español.
+ */
+export function telefonoAE164(telefono: string, idioma: Idioma): string {
+  const t = telefono.replace(/[\s\-()]/g, "");
+  if (/^\+[1-9]\d{7,14}$/.test(t)) return t;
+  if (idioma === "es" && /^3\d{9}$/.test(t)) return `+57${t}`;
+  if (idioma === "es" && /^573\d{9}$/.test(t)) return `+${t}`;
+  return "";
+}
+
 export function validateContact(body: unknown): ContactValidation {
   if (typeof body !== "object" || body === null) {
     return { kind: "invalid", error: "Cuerpo inválido" };
@@ -275,6 +304,7 @@ export function validateContact(body: unknown): ContactValidation {
       mensaje,
       fuente: normalizarFuente(b.origen),
       consentimiento: true,
+      consentimientoComercial: b.consentimientoComercial === true,
       idioma: normalizarIdioma(b.idioma),
       pagina: normalizarPagina(b.pagina),
     },

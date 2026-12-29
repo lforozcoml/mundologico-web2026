@@ -27,7 +27,12 @@ En Vercel se configuran en Project Settings > Environment Variables, para Produc
 
 `POST /api/contact` valida (contrato en `src/lib/contact.ts`), verifica Turnstile y envía el lead al webhook de Make. Make (escenario "Form-Web Mundo Logico") es quien lo guarda en la hoja Contacts de Google Sheets y manda los correos: el sitio no escribe en ninguna base de datos. Si el email ya existe en la hoja, Make actualiza esa fila en vez de crear una nueva. Si Make no responde 2xx, el usuario ve un error y puede reintentar.
 
-El payload a Make lleva `nombre`, `apellidos`, `empresa`, `email`, `interes`, `mensaje`, `origen` (siempre `mundologico.com`), `timestamp`, `telefono`, `fuente`, `consentimiento` e `idioma` (`es` o `en`, para saber en qué idioma responder el seguimiento). Si el escenario no mapea un campo, Make lo ignora.
+El payload a Make lleva `nombre`, `apellidos`, `empresa`, `email`, `interes`, `mensaje`, `origen` (siempre `mundologico.com`), `timestamp`, `telefono`, `fuente`, `consentimiento`, `idioma` (`es` o `en`, para saber en qué idioma responder el seguimiento), `leadId`, `telefonoE164`, `consentimientoComercial` y `versionConsentimiento`. Si el escenario no mapea un campo, Make lo ignora.
+
+- `leadId`: el mismo UUID que sale como `id` en los logs. Cada intento lleva uno nuevo, así que no sirve para quitar duplicados.
+- `telefonoE164`: `telefono` en formato internacional, o `""` si no se puede determinar. En español, 10 dígitos que empiezan por 3 se toman como celular de Colombia; un número de EE.UU. escrito sin `+1` (305, 312) también cae ahí.
+- `consentimientoComercial`: casilla opcional de información comercial. `false` significa que no la marcó en ese envío, no que se haya retirado.
+- `versionConsentimiento`: `VERSION_CONSENTIMIENTO` en `src/lib/contact.ts`. Se cambia cada vez que cambie el texto de cualquiera de las dos casillas.
 
 ### Query params
 
