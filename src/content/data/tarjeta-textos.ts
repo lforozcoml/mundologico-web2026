@@ -33,6 +33,8 @@ export type TextosTarjeta = {
     consentimientoDespues: string;
     consentimientoError: string;
     consentimientoAyuda: string;
+    /** Casilla opcional. Si cambia, subir VERSION_CONSENTIMIENTO en src/lib/contact.ts. */
+    consentimientoComercial: string;
     enviar: string;
     enviando: string;
     verificando: string;
@@ -81,6 +83,8 @@ export const textosTarjeta: Record<Idioma, TextosTarjeta> = {
       consentimientoDespues: ".",
       consentimientoError: "Marca la autorización para poder enviar tus datos.",
       consentimientoAyuda: "Para enviar, marca la autorización de tratamiento de datos.",
+      consentimientoComercial:
+        "Quiero recibir información de los servicios de Mundo Lógico por correo o WhatsApp. Puedo pedir que me retiren cuando quiera. (Opcional)",
       enviar: "Enviar mis datos",
       enviando: "Enviando...",
       verificando: "Verificando...",
@@ -126,6 +130,8 @@ export const textosTarjeta: Record<Idioma, TextosTarjeta> = {
       consentimientoDespues: " (in Spanish).",
       consentimientoError: "Check the authorization box to send your details.",
       consentimientoAyuda: "To send, check the data authorization box.",
+      consentimientoComercial:
+        "I want to receive information about Mundo Lógico's services by email or WhatsApp. I can ask to be removed at any time. (Optional)",
       enviar: "Send my details",
       enviando: "Sending...",
       verificando: "Verifying...",

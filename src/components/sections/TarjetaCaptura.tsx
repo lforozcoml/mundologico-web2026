@@ -112,6 +112,7 @@ function CuerpoCaptura({
   const [exito, setExito] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consentimiento, setConsentimiento] = useState(false);
+  const [consentimientoComercial, setConsentimientoComercial] = useState(false);
   const [consentimientoTocado, setConsentimientoTocado] = useState(false);
   const consentimientoError = consentimientoTocado && !consentimiento;
   const { token, enviando, verifyFailed, enviar, reiniciarVerificacion, turnstile } = useEnvioContacto();
@@ -139,6 +140,7 @@ function CuerpoCaptura({
         }),
         origen,
         consentimiento,
+        consentimientoComercial,
         idioma,
         pagina: slug,
       },
@@ -255,6 +257,20 @@ function CuerpoCaptura({
                 {t.consentimientoError}
               </p>
             )}
+          </div>
+
+          <div className="flex items-start gap-3">
+            <input
+              id="tarjeta-consentimiento-comercial"
+              name="consentimientoComercial"
+              type="checkbox"
+              checked={consentimientoComercial}
+              onChange={(e) => setConsentimientoComercial(e.target.checked)}
+              className="mt-0.5 size-6 shrink-0 accent-mundo-teal"
+            />
+            <label htmlFor="tarjeta-consentimiento-comercial" className="text-sm leading-relaxed text-white/85">
+              {t.consentimientoComercial}
+            </label>
           </div>
 
           {/* Campo trampa: oculto para personas y lectores de pantalla; los bots lo llenan. */}

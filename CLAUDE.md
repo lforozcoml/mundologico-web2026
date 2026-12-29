@@ -72,7 +72,7 @@ mundo-lavender:#6F6DFB
 ## Decisiones importantes
 
 - **Casos anonimizados**: nombres reemplazados por sector. Slugs intactos.
-- **Formulario**: valida campos → POST al webhook de Make (`MAKE_WEBHOOK_URL` en env).
+- **Formulario**: valida campos → POST al webhook de Make (`MAKE_WEBHOOK_URL` en env); Make reparte al CRM (Facilito), el sitio no se conecta directo. A los 12 campos de siempre se suman `leadId` (el UUID de los logs), `telefonoE164` (`telefonoAE164`, `""` si no se puede determinar), `consentimientoComercial` (casilla opcional, solo `true` exacto cuenta) y `versionConsentimiento` (`VERSION_CONSENTIMIENTO` en `src/lib/contact.ts`: cambiarla cada vez que cambie el texto de cualquiera de las dos casillas).
 - **CTAs de diagnóstico**: `CALENDARIO_URL` centralizado en `site.ts`, todos abren en nueva pestaña.
 - **IALabSection**: cliente component con isotipo SVG flotante y parallax (lerp 0.06).
 - **i18n**: ver sección i18n. Inglés publicado desde 2026-11-14 (`PUBLICADO_EN = true`).

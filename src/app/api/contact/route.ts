@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PAGINAS_CAPTURA, fuenteParaMake, validateContact, type ContactData, type ContactPayload } from "@/lib/contact";
+import {
+  PAGINAS_CAPTURA,
+  VERSION_CONSENTIMIENTO,
+  fuenteParaMake,
+  telefonoAE164,
+  validateContact,
+  type ContactData,
+  type ContactPayload,
+} from "@/lib/contact";
 import { log, motivoError } from "@/lib/log";
 import { site } from "@/content/data/site";
 import { getTarjeta } from "@/content/data/tarjeta";
@@ -73,7 +81,7 @@ function paginaValida(slug: string | null): string | null {
   return getTarjeta(slug) || (PAGINAS_CAPTURA as readonly string[]).includes(slug) ? slug : null;
 }
 
-function payloadMake(data: ContactData, timestamp: string): ContactPayload {
+function payloadMake(data: ContactData, timestamp: string, leadId: string): ContactPayload {
   return {
     nombre: data.nombre,
     apellidos: data.apellidos,
@@ -87,12 +95,16 @@ function payloadMake(data: ContactData, timestamp: string): ContactPayload {
     fuente: fuenteParaMake(data.fuente, paginaValida(data.pagina)),
     consentimiento: data.consentimiento,
     idioma: data.idioma,
+    leadId,
+    telefonoE164: telefonoAE164(data.telefono, data.idioma),
+    consentimientoComercial: data.consentimientoComercial,
+    versionConsentimiento: VERSION_CONSENTIMIENTO,
   };
 }
 
 /**
  * Orden: validar, Turnstile, enviar a Make. Make es quien guarda el lead
- * (hoy en Google Sheets, escenario "Form-Web Mundo Logico") y manda los correos.
+ * (hoy en Airtable, escenario "Form-Web Mundo Logico") y manda los correos.
  */
 export async function POST(req: NextRequest) {
   const ip =
@@ -163,7 +175,7 @@ export async function POST(req: NextRequest) {
   const fecha = new Date().toISOString();
   const contexto = { id, fuente: data.fuente, pagina: paginaValida(data.pagina), interes: data.interes, idioma: data.idioma };
 
-  const make = await notificarMake(webhookUrl, payloadMake(data, fecha));
+  const make = await notificarMake(webhookUrl, payloadMake(data, fecha, id));
   if (!make.ok) {
     log.error("contacto.make_error", { ...contexto, motivo: make.motivo });
     return NextResponse.json(

@@ -65,6 +65,7 @@ export type TextosInicio = {
     ciudad: string;
     exitoTitulo: string;
     exitoTexto: string;
+    agendar: string;
     verDemos: string;
     nombres: string;
     nombresPh: string;
@@ -85,6 +86,8 @@ export type TextosInicio = {
     consentimientoEnlace: string;
     consentimientoDespues: string;
     consentimientoError: string;
+    /** Casilla opcional. Si cambia, subir VERSION_CONSENTIMIENTO en src/lib/contact.ts. */
+    consentimientoComercial: string;
     honeypot: string;
     verificacionFallo: string;
     reintentar: string;
@@ -206,7 +209,8 @@ export const inicio: Record<Idioma, TextosInicio> = {
       ubicacion: "Ubicación",
       ciudad: site.contacto.ciudad,
       exitoTitulo: "Mensaje recibido",
-      exitoTexto: "Te respondemos en 24 a 48 horas para agendar la llamada.",
+      exitoTexto: "Te respondemos en 24 a 48 horas. Si prefieres no esperar, agenda tu llamada ahora.",
+      agendar: "Agendar llamada",
       verDemos: "Mira los demos →",
       nombres: "Nombres",
       nombresPh: "Tus nombres",
@@ -227,6 +231,8 @@ export const inicio: Record<Idioma, TextosInicio> = {
       consentimientoEnlace: "política de privacidad",
       consentimientoDespues: ".",
       consentimientoError: "Marca la autorización para poder enviar tu mensaje.",
+      consentimientoComercial:
+        "Quiero recibir información de los servicios de Mundo Lógico por correo o WhatsApp. Puedo pedir que me retiren cuando quiera. (Opcional)",
       honeypot: "Sitio web",
       verificacionFallo: "No pudimos verificar tu navegador.",
       reintentar: "Intentar de nuevo",
@@ -353,7 +359,8 @@ export const inicio: Record<Idioma, TextosInicio> = {
       ubicacion: "Location",
       ciudad: "Medellín, Colombia",
       exitoTitulo: "Message received",
-      exitoTexto: "We will reply within 24 to 48 hours to schedule the call.",
+      exitoTexto: "We will reply within 24 to 48 hours. If you'd rather not wait, schedule your call now.",
+      agendar: "Book a call",
       verDemos: "See the demos →",
       nombres: "First name",
       nombresPh: "Your first name",
@@ -375,6 +382,8 @@ export const inicio: Record<Idioma, TextosInicio> = {
       // La política solo existe en español.
       consentimientoDespues: " (in Spanish).",
       consentimientoError: "Check the authorization box to send your message.",
+      consentimientoComercial:
+        "I want to receive information about Mundo Lógico's services by email or WhatsApp. I can ask to be removed at any time. (Optional)",
       honeypot: "Website",
       verificacionFallo: "We couldn't verify your browser.",
       reintentar: "Try again",

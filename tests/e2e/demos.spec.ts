@@ -146,8 +146,8 @@ test("Diagnóstico en inglés: abre la captura de esta página y envía el inter
   await expect(b.getByText(EN.captura.notaDiagnostico)).toBeVisible();
   const email = emailUnico("demos-diagnostico-en");
   await b.getByLabel(textosTarjeta.en.captura.nombre).fill("John Smith");
-  await b.getByLabel(textosTarjeta.en.captura.email).fill(email);
-  await b.getByRole("checkbox").check();
+  await b.getByLabel(textosTarjeta.en.captura.email, { exact: true }).fill(email);
+  await b.getByRole("checkbox", { name: textosTarjeta.en.captura.consentimientoAntes }).check();
   await page.waitForTimeout(3200);
   await b.getByRole("button", { name: textosTarjeta.en.captura.enviar }).click();
   await expect(b.getByRole("status")).toContainText(EN.captura.exito);
@@ -167,15 +167,15 @@ test("captura plegada: no envía sin consentimiento y envía con fuente que incl
 
   const email = emailUnico("demos-captura");
   await b.getByLabel(t.nombre).fill("Ana Gómez");
-  await b.getByLabel(t.email).fill(email);
-  await expect(b.getByRole("checkbox")).not.toBeChecked();
+  await b.getByLabel(t.email, { exact: true }).fill(email);
+  await expect(b.getByRole("checkbox", { name: t.consentimientoAntes })).not.toBeChecked();
   await expect(b.getByRole("link", { name: t.consentimientoEnlace })).toHaveAttribute("href", "/privacidad");
   await page.waitForTimeout(3200);
   const enviar = b.getByRole("button", { name: t.enviar });
   await expect(enviar).toBeDisabled();
   expect(await enviosMake(page, email)).toHaveLength(0);
 
-  await b.getByRole("checkbox").check();
+  await b.getByRole("checkbox", { name: t.consentimientoAntes }).check();
   await enviar.click();
   await expect(b.getByRole("status")).toContainText(ES.captura.exito);
   // En la propia página de demos no se ofrece "Mira los demos".
