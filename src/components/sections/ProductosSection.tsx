@@ -8,6 +8,13 @@ import type { Producto } from "@/content/data/productos";
 import { inicio, type TextosInicio } from "@/content/data/i18n/inicio";
 import type { Idioma } from "@/lib/i18n/config";
 
+/** Tarjetas visibles a la vez según el ancho. Solo se llama en el navegador, después de montar. */
+function tarjetasPorVista(): number {
+  if (window.innerWidth < 640) return 1;
+  if (window.innerWidth < 1024) return 2;
+  return 3;
+}
+
 const colorMap = {
   blue:    { header: "linear-gradient(135deg, #23274C 0%, #176BEC 100%)", dot: "#176BEC" },
   teal:    { header: "linear-gradient(135deg, #23274C 0%, #04BCA6 100%)", dot: "#04BCA6" },
@@ -114,20 +121,16 @@ export function ProductosSection({ idioma, hrefProductos }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const [cardWidth, setCardWidth] = useState(0);
+  // Arranca en 3, igual que el HTML del servidor, y se ajusta al montar: leer window al renderizar rompe la hidratación.
+  const [porVista, setPorVista] = useState(3);
   const GAP = 24;
   const total = productos.length;
-
-  const perView = () => {
-    if (typeof window === "undefined") return 3;
-    if (window.innerWidth < 640) return 1;
-    if (window.innerWidth < 1024) return 2;
-    return 3;
-  };
 
   const calcWidths = useCallback(() => {
     if (!viewportRef.current) return;
     const vw = viewportRef.current.offsetWidth;
-    const pv = perView();
+    const pv = tarjetasPorVista();
+    setPorVista(pv);
     setCardWidth(Math.floor((vw - (pv - 1) * GAP) / pv));
   }, []);
 
@@ -142,7 +145,7 @@ export function ProductosSection({ idioma, hrefProductos }: Props) {
     trackRef.current.style.transform = `translateX(-${current * (cardWidth + GAP)}px)`;
   }, [current, cardWidth]);
 
-  const maxIndex = total - perView();
+  const maxIndex = total - porVista;
   const prev = () => setCurrent((c) => Math.max(0, c - 1));
   const next = () => setCurrent((c) => Math.min(maxIndex, c + 1));
 
