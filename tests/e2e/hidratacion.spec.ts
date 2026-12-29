@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { IDIOMAS } from "@/lib/i18n/config";
 import { IDS_RUTAS, enlace } from "@/lib/i18n/rutas";
 import { casos } from "@/content/data/casos";
+import { preparar } from "./support/contacto";
 
 /**
  * El HTML del servidor debe coincidir con el primer render del navegador en cualquier ancho.
@@ -14,12 +15,14 @@ const paginas = IDS_RUTAS.flatMap((id) =>
   }),
 );
 
-for (const width of [375, 800, 1280]) {
-  test(`sin errores de React al cargar a ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 812 });
+for (const path of paginas) {
+  test(`sin errores de React al cargar ${path} en celular, tableta y escritorio`, async ({ page }) => {
+    await preparar(page);
     const errores: string[] = [];
-    page.on("pageerror", (e) => errores.push(`${new URL(page.url()).pathname}: ${e.message}`));
-    for (const path of paginas) {
+    let width = 0;
+    page.on("pageerror", (e) => errores.push(`${width} px: ${e.message}`));
+    for (width of [375, 800, 1280]) {
+      await page.setViewportSize({ width, height: 812 });
       await page.goto(path);
       await page.waitForLoadState("networkidle");
     }
