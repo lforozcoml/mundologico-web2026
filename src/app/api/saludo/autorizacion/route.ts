@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { log, motivoError } from "@/lib/log";
+import { saludoCerrado } from "@/lib/saludo-cierre";
 import { resolverEmpresaSaludo } from "@/lib/saludo-resolver";
 import { VERSION_AVISO_POR_IDIOMA } from "@/content/data/saludo-navidad";
 
@@ -49,6 +50,9 @@ function validar(body: unknown): Cuerpo | null {
 }
 
 export async function POST(req: NextRequest) {
+  // Una pestaña abierta antes del cierre no puede iniciar conversaciones nuevas.
+  if (saludoCerrado()) return NextResponse.json({ error: "El saludo ya terminó" }, { status: 410 });
+
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? req.headers.get("x-real-ip") ?? "unknown";
   if (limitado(ip)) {
     return NextResponse.json({ error: "Demasiados intentos" }, { status: 429 });

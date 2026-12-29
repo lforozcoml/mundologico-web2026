@@ -4,6 +4,8 @@ import { emailUnico, enviosMake, preparar } from "./support/contacto";
 
 async function llenar(page: Page, email: string, { consentir = true } = {}) {
   const form = page.locator("section#contacto form");
+  // El botón dice "Enviar mensaje" cuando ya hay token, o sea con la página hidratada. Lo que se escribe antes lo borra React.
+  await expect(form.getByRole("button", { name: BOTON })).toBeVisible();
   await form.getByLabel("Nombres").fill("Ana");
   await form.getByLabel("Apellidos").fill("Gómez");
   await form.getByLabel("Empresa").fill("Tienda Prueba");

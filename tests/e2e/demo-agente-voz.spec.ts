@@ -126,3 +126,16 @@ test("prendido: aviso con voz clonada antes de la llamada y el widget solo carga
   // La analítica no lleva ?u= ni ?c=.
   expect(await eventos(page, "demo_voz_vista")).toEqual([{ event: "demo_voz_vista", idioma: "es", src: "nfc" }]);
 });
+
+/** El saludo navideño puede compartir bandera con este demo: su cierre no debe apagarlo (servidor en 3102). */
+test("con el saludo navideño ya cerrado y la misma bandera, el demo sigue prendido", async ({ page }) => {
+  await bandera(page, 200, '{"enabled": true}');
+  await vigilarWidget(page);
+  await page.goto("http://localhost:3102/demos-ml/saludo");
+  await expect(page.locator("main")).toHaveAttribute("data-demo-estado", "cerrado");
+  for (const [q, tx] of [["", ES], ["?lang=en", EN]] as const) {
+    await page.goto(`http://localhost:3102${RUTA_AGENTE_VOZ}${q}`);
+    await expect(page.locator("main")).toHaveAttribute("data-demo-estado", "prendido");
+    await expect(page.getByRole("button", { name: tx.hablar })).toBeVisible();
+  }
+});
