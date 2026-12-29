@@ -11,6 +11,19 @@ export function emailUnico(prefijo: string, { fallaMake = false } = {}): string 
   return `${prefijo}${fallaMake ? "-falla-make" : ""}-${id}@ejemplo.com`;
 }
 
+/** Turnstile simulado que entrega un token al pintarse, sin depender de Cloudflare. */
+export async function simularTurnstile(page: Page) {
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `window.turnstile = {
+        render: (el, o) => { setTimeout(() => o.callback("token-prueba"), 0); return "w1"; },
+        reset: () => {}, remove: () => {},
+      };`,
+    }),
+  );
+}
+
 /**
  * Deja la página lista para enviar a /api/contact: IP propia (el límite es por IP),
  * sin banner de cookies y con Turnstile simulado que entrega un token al pintarse.
@@ -24,15 +37,7 @@ export async function preparar(page: Page) {
       JSON.stringify({ version: 1, analytics: false, marketing: false, updatedAt: new Date().toISOString() }),
     ),
   );
-  await page.route("https://challenges.cloudflare.com/**", (route) =>
-    route.fulfill({
-      contentType: "application/javascript",
-      body: `window.turnstile = {
-        render: (el, o) => { setTimeout(() => o.callback("token-prueba"), 0); return "w1"; },
-        reset: () => {}, remove: () => {},
-      };`,
-    }),
-  );
+  await simularTurnstile(page);
 }
 
 /** Lo que recibió Make para ese email. */
