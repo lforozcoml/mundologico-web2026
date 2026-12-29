@@ -137,7 +137,6 @@ Español sin prefijo (URLs de siempre), inglés bajo `/en/`. Las páginas del ma
 | Variable | Descripción |
 |---|---|
 | `MAKE_WEBHOOK_URL` | URL del webhook de Make para el formulario de contacto |
-| `DIRECCION_RESPONSABLE` | Solo servidor. Dirección física del responsable en `/privacidad`, sin ciudad. Se fija en el build. No escribirla en el repo. Sin ella, la página muestra `[Pendiente: dirección física]` |
 | `MAKE_DEMO_ESTADO_URL` | Solo servidor. GET de Make que responde `{"enabled": true\|false}`: bandera del agente de voz Federico (`/demos-ml/agente-voz`). Si falta o falla, el demo queda apagado |
 | `NEXT_PUBLIC_ELEVENLABS_AGENT_ID` | ID del agente de voz de ElevenLabs para el agente de voz Federico (`/demos-ml/agente-voz`). Se fija en el build: cambiarlo exige redeploy. Sin él, el demo queda apagado |
 | `NEXT_PUBLIC_ELEVENLABS_SALUDO_AGENT_ID` | ID del agente del saludo navideño (`/demos-ml/saludo`). Se fija en el build. Sin él, el saludo queda apagado |

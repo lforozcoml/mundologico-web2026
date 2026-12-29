@@ -11,8 +11,6 @@ import { site } from "./site.ts";
 
 const DATOS_POR_CONFIRMAR: Record<string, string | null> = {
   "NIT": "900017453-2",
-  // Variable de entorno y no texto fijo: el repositorio es público. Se fija en el build.
-  "dirección física": process.env.DIRECCION_RESPONSABLE?.trim() || null,
   // Debe coincidir con la retención configurada en cada agente de ElevenLabs (sin límite por defecto).
   "plazo de conservación de grabaciones de voz": "hasta noventa (90) días desde la conversación",
   "fecha de entrada en vigencia": null,
@@ -163,7 +161,7 @@ export const politica = {
     nombre: "MUNDO LÓGICO S.A.S.",
     lineas: [
       `NIT: ${dato("NIT")}`,
-      `Dirección: ${dato("dirección física")}, ${site.contacto.ciudad}`,
+      `Domicilio: ${site.contacto.ciudad}`,
       `Correo: ${correo} · Teléfono: ${site.contacto.telefono}`,
       `Solicitudes sobre tus datos: ${correoDatos}`,
       "Web: mundologico.com",
