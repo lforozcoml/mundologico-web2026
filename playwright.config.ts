@@ -23,6 +23,8 @@ export default defineConfig({
           args: [
             "--use-fake-device-for-media-stream",
             "--use-fake-ui-for-media-stream",
+            // Las pruebas no deben sumar visitas ni leads falsos a Analytics, ni errores a Sentry.
+            "--host-resolver-rules=MAP *.googletagmanager.com ~NOTFOUND, MAP *.google-analytics.com ~NOTFOUND, MAP *.sentry.io ~NOTFOUND",
           ],
         },
       },

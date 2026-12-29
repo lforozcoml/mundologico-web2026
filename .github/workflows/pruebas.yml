@@ -1,0 +1,56 @@
+# Solo verifica: no publica en Vercel ni usa secretos. Los e2e corren contra servicios simulados (playwright.config.ts).
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main, feat/secciones-home]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-y-unitarias:
+    name: Lint y unitarias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # la misma de Vercel
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:unit
+
+  e2e:
+    name: Build y e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # playwright.config.ts bloquea Sentry en el navegador; esto lo bloquea en el servidor de Next.
+      - name: Bloquear Sentry en el servidor
+        run: echo "127.0.0.1 o4512430342406144.ingest.us.sentry.io" | sudo tee -a /etc/hosts
+      - run: npm run test:e2e -- --reporter=github,html
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reporte-playwright
+          path: playwright-report/
+          retention-days: 7
