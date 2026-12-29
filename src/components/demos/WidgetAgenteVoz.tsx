@@ -40,7 +40,7 @@ export function WidgetAgenteVoz({ agentId, variables, textos, botonClase }: Prop
 
   return (
     <div>
-      <div id="aviso-agente-voz" className="rounded-xl border border-mundo-blue/30 bg-mundo-blue/5 px-4 py-3 text-base leading-relaxed text-mundo-dark">
+      <div id="aviso-agente-voz" className="rounded-xl border border-mundo-blue/30 bg-mundo-blue/5 px-4 py-3 text-[15px] leading-relaxed text-mundo-dark">
         <p className="font-bold">{textos.aviso.titulo}</p>
         <p className="mt-1">
           {textos.aviso.antesDelEnlace}
