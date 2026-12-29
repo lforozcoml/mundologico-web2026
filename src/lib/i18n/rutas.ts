@@ -93,7 +93,7 @@ export const RUTAS = {
   privacidad: {
     es: "/privacidad",
     traducciones: { en: "solo-es" },
-    actualizado: "2026-10-30",
+    actualizado: "2026-12-29",
     changeFrequency: "yearly",
     priority: 0.3,
     publicada: true,

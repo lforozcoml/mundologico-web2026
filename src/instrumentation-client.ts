@@ -3,12 +3,14 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+import { subscribeConsent } from "@/lib/consent";
+import { sincronizarGrabacion } from "@/lib/grabacion";
+import { DATOS_SENTRY } from "@/lib/sentry-datos";
 
 Sentry.init({
   dsn: "https://835a6e08d91f56276ce537bded4dc310@o4512430342406144.ingest.us.sentry.io/4512430355906560",
 
-  // Add optional integrations for additional features
-  integrations: [Sentry.replayIntegration()],
+  // Replay no va aquí: solo se agrega con la aceptación de la persona (src/lib/grabacion.ts).
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 1,
@@ -21,12 +23,10 @@ Sentry.init({
   // Define how likely Replay events are sampled when an error occurs.
   replaysOnErrorSampleRate: 1.0,
 
-  dataCollection: {
-    // To disable sending user data and HTTP bodies, uncomment the lines below. For more info visit:
-    // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#dataCollection
-    // userInfo: false,
-    // httpBodies: [],
-  },
+  dataCollection: DATOS_SENTRY,
 });
+
+sincronizarGrabacion();
+subscribeConsent(sincronizarGrabacion);
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

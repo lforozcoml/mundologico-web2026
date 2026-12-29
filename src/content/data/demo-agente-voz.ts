@@ -64,7 +64,7 @@ export const textosAgenteVoz: Record<Idioma, TextosAgenteVoz> = {
     aviso: {
       titulo: "Antes de empezar",
       antesDelEnlace:
-        "Vas a hablar con una inteligencia artificial, no con una persona. Usa una réplica de la voz de Federico Orozco, con autorización de Federico Orozco. La conversación se graba y se transcribe para operar el demo y mejorar el servicio. No compartas datos sensibles. Más detalles en nuestra ",
+        "Vas a hablar con una inteligencia artificial, no con una persona. Usa una réplica de la voz de Federico Orozco, con autorización de Federico Orozco. La conversación se graba y se transcribe con ElevenLabs. Al continuar autorizas a Mundo Lógico a usarla para operar y mejorar el demo, y tu nombre y correo para agendar si lo pides. Es opcional. No compartas datos sensibles. Más detalles en nuestra ",
       enlace: "política de privacidad",
       despuesDelEnlace: ".",
     },
@@ -94,7 +94,7 @@ export const textosAgenteVoz: Record<Idioma, TextosAgenteVoz> = {
     aviso: {
       titulo: "Before you start",
       antesDelEnlace:
-        "You're about to talk to an artificial intelligence, not a person. It uses a replica of Federico Orozco's voice, with Federico's permission. The conversation is recorded and transcribed to run the demo and improve the service. Please don't share sensitive information. You'll find more details in our ",
+        "You're about to talk to an artificial intelligence, not a person. It uses a replica of Federico Orozco's voice, with Federico's permission. The conversation is recorded and transcribed with ElevenLabs. By continuing, you authorize Mundo Lógico to use it to run and improve the demo, and your name and email to book a meeting if you ask. This is optional. Please don't share sensitive information. See our ",
       enlace: "privacy policy (in Spanish)",
       despuesDelEnlace: ".",
     },

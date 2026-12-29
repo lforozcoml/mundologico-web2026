@@ -19,6 +19,12 @@ export type StoredConsent = ConsentCategories & {
   version: number;
   /** ISO 8601. */
   updatedAt: string;
+  /**
+   * true si aceptó la analítica con un aviso que ya mencionaba la grabación de la navegación.
+   * Falta en las decisiones anteriores a ese aviso: siguen valiendo para cookies, pero no
+   * autorizan grabar. Por eso no se sube CONSENT_VERSION (borraría también los rechazos).
+   */
+  grabacion?: boolean;
 };
 
 export const CONSENT_DEFAULTS: ConsentCategories = {
@@ -77,10 +83,16 @@ export function readConsent(): StoredConsent | null {
   }
 }
 
+/** La grabación (Sentry Replay) exige una aceptación expresa: sin decisión guardada no se graba. */
+export function puedeGrabar(consent: StoredConsent | null): boolean {
+  return consent?.analytics === true && consent.grabacion === true;
+}
+
 /** Guarda la decisión y avisa a GTM. */
 export function saveConsent(categories: ConsentCategories): void {
   const stored: StoredConsent = {
     ...categories,
+    grabacion: categories.analytics,
     version: CONSENT_VERSION,
     updatedAt: new Date().toISOString(),
   };

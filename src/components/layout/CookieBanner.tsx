@@ -63,7 +63,7 @@ export function CookieBanner({ idioma }: { idioma: Idioma }) {
       <div
         role="dialog"
         aria-label={tx.avisoAria}
-        className={`fixed inset-x-3 z-[60] md:left-auto md:right-6 ${arriba ? "top-3 md:top-6" : "bottom-3 md:bottom-6"} md:max-w-[440px] rounded-2xl bg-white border border-gray-200 shadow-[0_12px_40px_rgba(15,23,42,0.18)] px-4 py-3`}
+        className={`fixed inset-x-3 z-[60] md:left-auto md:right-6 ${arriba ? "top-3 md:top-6" : "bottom-3 md:bottom-6"} md:max-w-[440px] rounded-2xl bg-white border border-gray-200 shadow-[0_12px_40px_rgba(15,23,42,0.18)] px-4 py-2.5`}
       >
         <p className="text-[13px] text-gray-600 leading-snug mb-2">
           {tx.compacto}{" "}
