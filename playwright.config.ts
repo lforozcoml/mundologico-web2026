@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 const SIMULADOS_PORT = 3101;
+/** Mismo build, con el saludo navideño ya cerrado (saludo-cierre.spec.ts). */
+const CERRADO_PORT = 3102;
 const SIMULADOS_URL = `http://localhost:${SIMULADOS_PORT}`;
 
 // Corre contra el build de producción (next start) para probar el .vcf estático tal como queda en Vercel.
@@ -54,6 +56,8 @@ export default defineConfig({
         SALUDO_CODIGOS: '{"k7f3q2ab":"Empresa Prueba"}',
         MAKE_SALUDO_WEBHOOK_URL: `${SIMULADOS_URL}/make-saludo`,
         MAKE_SALUDO_ESTADO_URL: `${SIMULADOS_URL}/saludo-estado`,
+        // Lejos, para que las pruebas del saludo abierto no fallen al pasar la fecha real de cierre.
+        SALUDO_CIERRE: "2099-01-01T00:00:00Z",
         // Códigos del saludo en Airtable: el simulado solo conoce m4r9t2qx5w.
         AIRTABLE_SALUDO_TOKEN: "token-airtable-de-prueba",
         AIRTABLE_SALUDO_API_URL: SIMULADOS_URL,
@@ -61,6 +65,20 @@ export default defineConfig({
       // Nunca reutilizar un servidor ya abierto: no tendría estas variables y enviaría leads reales.
       reuseExistingServer: false,
       timeout: 240_000,
+    },
+    {
+      // Playwright arranca los servidores en orden: el build de arriba ya terminó.
+      command: `npx next start -p ${CERRADO_PORT}`,
+      url: `http://localhost:${CERRADO_PORT}/contacto`,
+      env: {
+        SALUDO_CIERRE: "2020-01-01T00:00:00Z",
+        MAKE_DEMO_ESTADO_URL: `${SIMULADOS_URL}/demo-estado`,
+        // Peor caso: el saludo comparte bandera con el demo de voz, y está prendida.
+        MAKE_SALUDO_ESTADO_URL: `${SIMULADOS_URL}/demo-estado`,
+        MAKE_SALUDO_WEBHOOK_URL: `${SIMULADOS_URL}/make-saludo`,
+        AIRTABLE_SALUDO_API_URL: SIMULADOS_URL,
+      },
+      reuseExistingServer: false,
     },
   ],
 });
