@@ -12,7 +12,6 @@ import { site } from "./site.ts";
 const DATOS_POR_CONFIRMAR: Record<string, string | null> = {
   "NIT": "900017453-2",
   "dirección física": null,
-  "persona o área encargada": null,
   // Debe coincidir con la retención configurada en cada agente de ElevenLabs (sin límite por defecto).
   "plazo de conservación de grabaciones de voz": "hasta noventa (90) días desde la conversación",
   "fecha de entrada en vigencia": null,
@@ -28,6 +27,8 @@ export type BloquePolitica = { tipo: "parrafo" | "nota"; texto: string } | { tip
 export type SeccionPolitica = { titulo: string; bloques: readonly BloquePolitica[] };
 
 const correo = site.contacto.email;
+/** Buzón para ejercer derechos sobre los datos. Los plazos de la sección 7 corren desde que llega el mensaje. */
+const correoDatos = "info@mundologico.com";
 const p = (texto: string): BloquePolitica => ({ tipo: "parrafo", texto });
 const nota = (texto: string): BloquePolitica => ({ tipo: "nota", texto });
 const lista = (...items: ItemPolitica[]): BloquePolitica => ({ tipo: "lista", items });
@@ -69,7 +70,7 @@ const secciones: readonly SeccionPolitica[] = [
         { titulo: "Cuándo empieza", texto: "solo después de que lees el aviso y tocas el botón para hablar. Antes de eso no usamos tu micrófono." },
         { titulo: "Datos sensibles", texto: "tu voz puede ser un dato sensible. No estás obligada ni obligado a autorizar su uso: si prefieres no hablar con el agente, escríbenos o agenda por los otros medios del sitio. Te pedimos no compartir datos de salud, creencias, orientación sexual, datos financieros ni información de niñas, niños o adolescentes." },
         { titulo: "Lo que no hacemos", texto: "no usamos tu voz para identificarte, ni para crear una réplica de ella, ni la vendemos." },
-        { titulo: "Cómo borrarla", texto: `escribe a ${correo} con la fecha y hora aproximada de la conversación y la eliminamos, salvo que la ley nos obligue a conservarla.` },
+        { titulo: "Cómo borrarla", texto: `escribe a ${correoDatos} con la fecha y hora aproximada de la conversación y la eliminamos, salvo que la ley nos obligue a conservarla.` },
       ),
     ],
   },
@@ -126,18 +127,18 @@ const secciones: readonly SeccionPolitica[] = [
         { texto: "Consultarlos gratis." },
         { texto: "Presentar una queja ante la Superintendencia de Industria y Comercio, después de haber agotado el trámite con nosotros." },
       ),
-      p(`Escribe a ${correo}. Atiende tu solicitud: ${dato("persona o área encargada")}. Incluye tu nombre, un medio para responderte, qué necesitas y los documentos que quieras hacer valer. Podemos pedirte un dato adicional para confirmar tu identidad antes de entregar o borrar información.`),
+      p(`El equipo de Mundo Lógico atiende estas solicitudes en ${correoDatos}. Incluye tu nombre, un medio para responderte, qué necesitas y los documentos que quieras hacer valer. Podemos pedirte un dato adicional para confirmar tu identidad antes de entregar o borrar información.`),
       lista(
         { titulo: "Consultas", texto: "respondemos en máximo diez (10) días hábiles. Si no alcanzamos, te decimos por qué y respondemos en máximo cinco (5) días hábiles más." },
         { titulo: "Reclamos", texto: "si falta información, te la pedimos dentro de los cinco (5) días siguientes. Con el reclamo completo respondemos en máximo quince (15) días hábiles. Si no alcanzamos, te decimos por qué y respondemos en máximo ocho (8) días hábiles más." },
       ),
-      nota(`Para dejar de recibir información comercial basta con pedirlo por WhatsApp o a ${correo}. No necesitas documento ni explicar el motivo.`),
+      nota(`Para dejar de recibir información comercial basta con pedirlo por WhatsApp o a ${correoDatos}. No necesitas documento ni explicar el motivo.`),
     ],
   },
   {
     titulo: "8. Menores de edad",
     bloques: [
-      p(`El sitio y sus agentes de voz están dirigidos a empresas y personas adultas. Si crees que tenemos datos de una niña, un niño o adolescente, escríbenos a ${correo} para eliminarlos.`),
+      p(`El sitio y sus agentes de voz están dirigidos a empresas y personas adultas. Si crees que tenemos datos de una niña, un niño o adolescente, escríbenos a ${correoDatos} para eliminarlos.`),
     ],
   },
   {
@@ -163,6 +164,7 @@ export const politica = {
       `NIT: ${dato("NIT")}`,
       `Dirección: ${dato("dirección física")}, ${site.contacto.ciudad}`,
       `Correo: ${correo} · Teléfono: ${site.contacto.telefono}`,
+      `Solicitudes sobre tus datos: ${correoDatos}`,
       "Web: mundologico.com",
     ],
   },
