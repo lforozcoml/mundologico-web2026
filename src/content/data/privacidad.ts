@@ -95,6 +95,7 @@ const secciones: readonly SeccionPolitica[] = [
         { titulo: "ElevenLabs", texto: "agentes de voz, grabación y transcripción." },
         { titulo: "Make", texto: "automatización que recibe los formularios y las autorizaciones y los lleva a nuestros sistemas." },
         { titulo: "Facilito", texto: "agenda de reuniones y CRM, donde gestionamos contactos y citas." },
+        { titulo: "Airtable", texto: "base de datos donde registramos solicitudes, contactos y oportunidades." },
         { titulo: "Google", texto: "correo y hojas de cálculo donde registramos solicitudes, además de Analytics y Ads." },
         { titulo: "WhatsApp (Meta)", texto: "mensajes que decidas enviarnos o recibir por ese canal." },
         { titulo: "Sentry", texto: "reportes de errores, rendimiento y grabación de la navegación." },
