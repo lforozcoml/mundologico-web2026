@@ -73,6 +73,10 @@ npm run test:e2e    # Playwright: build + next start en :3100
 
 Los e2e levantan `tests/e2e/support/servicios-simulados.mjs` en el puerto 3101 y apuntan ahí Turnstile y Make, así que nunca tocan los servicios reales. Cada test usa un email propio (`emailUnico` en `tests/e2e/support/contacto.ts`) y filtra lo que recibió Make por ese email; un email con `falla-make` simula que Make responde 500. La variable `TURNSTILE_VERIFY_URL` existe solo para eso y se ignora en producción.
 
+Las pruebas también bloquean Google Tag Manager, Analytics y Sentry en el navegador, para no ensuciar las métricas.
+
+GitHub corre lint, tests unitarios y e2e (que incluye el build) en cada pull request y en cada push a `main` o `feat/secciones-home`: `.github/workflows/pruebas.yml`. No usa secretos ni publica nada en Vercel. Si falla un e2e, el reporte queda adjunto a la ejecución por 7 días.
+
 ## Errores comunes
 
 - **El formulario responde "Configuración incompleta en el servidor" (500):** falta `MAKE_WEBHOOK_URL` o `TURNSTILE_SECRET_KEY`. El log `contacto.config_incompleta` dice cuál.
