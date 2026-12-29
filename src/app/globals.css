@@ -8,6 +8,9 @@
   --color-mundo-purple-mid: #6F6DFB;
   --color-mundo-teal:       #04BCA6;
 
+  /* Verde de WhatsApp: solo para el botón flotante */
+  --color-whatsapp:         #25D366;
+
   /* ── Grays ── */
   --color-gray-50:  #F8F9FC;
   --color-gray-100: #F1F3F9;
@@ -29,4 +32,46 @@ body {
   background: var(--color-background);
   color: var(--color-foreground);
   -webkit-font-smoothing: antialiased;
+}
+
+/* ── Botón flotante de WhatsApp (BotonWhatsapp.tsx) ── */
+.boton-wa-texto {
+  max-width: 0;
+  padding-left: 0;
+  opacity: 0;
+  transition: max-width 0.3s ease, padding-left 0.3s ease, opacity 0.2s ease;
+  animation: boton-wa-presentacion 6s ease 1s 1;
+}
+.boton-wa:focus-visible .boton-wa-texto {
+  max-width: 240px;
+  padding-left: 24px;
+  opacity: 1;
+  animation: none;
+}
+.boton-wa-ojos {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (hover: hover) {
+  .boton-wa:hover .boton-wa-texto {
+    max-width: 240px;
+    padding-left: 24px;
+    opacity: 1;
+    animation: none;
+  }
+  .boton-wa:hover .boton-wa-ojos {
+    animation: boton-wa-parpadeo 0.5s ease 0.15s;
+  }
+}
+@keyframes boton-wa-presentacion {
+  0%, 100% { max-width: 0; padding-left: 0; opacity: 0; }
+  7%, 93% { max-width: 240px; padding-left: 24px; opacity: 1; }
+}
+@keyframes boton-wa-parpadeo {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boton-wa-texto { transition: none; animation: none; }
+  .boton-wa:hover .boton-wa-ojos { animation: none; }
 }
