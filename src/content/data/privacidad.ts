@@ -1,6 +1,6 @@
 /**
  * Texto de /privacidad (solo en español, por decisión). Fuente única: la página solo lo pinta.
- * [REVISAR LEGAL]: borrador pendiente de aprobación y de revisión de un abogado.
+ * Si cambia el texto, actualiza la fecha de vigencia y `actualizado` en src/lib/i18n/rutas.ts.
  *
  * Los datos que faltan van en null en DATOS_POR_CONFIRMAR y se ven resaltados como
  * "[Pendiente: ...]". No publicar a producción mientras quede alguno.
@@ -11,9 +11,7 @@ import { site } from "./site.ts";
 
 const DATOS_POR_CONFIRMAR: Record<string, string | null> = {
   "NIT": "900017453-2",
-  // Debe coincidir con la retención configurada en cada agente de ElevenLabs (sin límite por defecto).
-  "plazo de conservación de grabaciones de voz": "hasta noventa (90) días desde la conversación",
-  "fecha de entrada en vigencia": null,
+  "fecha de entrada en vigencia": "29 de diciembre de 2026",
 };
 
 /** Valor confirmado o la marca visible de pendiente. */
@@ -109,7 +107,8 @@ const secciones: readonly SeccionPolitica[] = [
     titulo: "6. Cuánto tiempo los conservamos",
     bloques: [
       lista(
-        { titulo: "Grabaciones y transcripciones de voz", texto: `${dato("plazo de conservación de grabaciones de voz")}. Después se eliminan.` },
+        // Un plazo fijo solo se escribe cuando la retención de cada agente de ElevenLabs ya coincida.
+        { titulo: "Grabaciones y transcripciones de voz", texto: "el tiempo necesario para atender lo que pediste, operar el agente de voz y mejorarlo, o hasta que pidas su eliminación." },
         { titulo: "Datos de contacto, clientes y prueba de tus autorizaciones", texto: "hasta diez (10) años contados desde el último tratamiento, o hasta que pidas su eliminación." },
       ),
       p("En todos los casos podemos conservar lo que una obligación legal o contractual nos exija."),

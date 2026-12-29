@@ -9,7 +9,7 @@ const texto = textoPolitica();
 
 describe("política de privacidad", () => {
   test("nombra a cada proveedor que recibe datos personales desde el sitio", () => {
-    for (const p of ["ElevenLabs", "Sentry", "Make", "Google", "Vercel", "Cloudflare", "Facilito", "WhatsApp"]) {
+    for (const p of ["ElevenLabs", "Sentry", "Make", "Google", "Vercel", "Cloudflare", "Facilito", "Airtable", "WhatsApp"]) {
       assert.ok(texto.includes(p), `falta ${p}`);
     }
   });
@@ -28,6 +28,12 @@ describe("política de privacidad", () => {
     for (const [campo, valor] of Object.entries(politica.porConfirmar)) {
       if (valor === null) assert.ok(texto.includes(`[Pendiente: ${campo}]`), campo);
     }
+  });
+
+  test("lista para publicar: sin pendientes, con fecha y sin un plazo de voz que no esté configurado", () => {
+    assert.ok(!texto.includes("[Pendiente"));
+    assert.match(texto, /Vigente desde: 29 de diciembre de 2026/);
+    assert.doesNotMatch(texto, /noventa/);
   });
 
   test("sin raya larga", () => assert.ok(!texto.includes(String.fromCharCode(0x2014))));
