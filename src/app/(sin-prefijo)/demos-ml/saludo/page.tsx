@@ -4,6 +4,7 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/metadata";
 import { obtenerEstadoDemo } from "@/lib/demo-estado";
 import { resolverEmpresaSaludo } from "@/lib/saludo-resolver";
+import { saludoCerrado } from "@/lib/saludo-cierre";
 import { log } from "@/lib/log";
 import { CALENDARIO_URL } from "@/content/data/site";
 import {
@@ -50,8 +51,9 @@ async function empresaDe(t: string | undefined): Promise<{ codigo: string | null
 /** No listada: noindex en meta (aquí) y en cabecera (/demos-ml/:path* en next.config.ts). */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const tx = textosSaludoPorIdioma[idiomaSaludo(primero((await searchParams).lang))];
+  const textos = saludoCerrado() ? tx.cierre : tx;
   return {
-    ...pageMetadata({ title: tx.metaTitulo, description: tx.metaDescripcion, path: RUTA_SALUDO }),
+    ...pageMetadata({ title: textos.metaTitulo, description: textos.metaDescripcion, path: RUTA_SALUDO }),
     robots: { index: false, follow: false },
   };
 }
@@ -59,9 +61,36 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 const BOTON_PRIMARIO =
   "flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-mundo-blue px-6 text-center text-lg font-bold text-white transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
+/**
+ * Página de cierre. Los enlaces del correo siguen llegando aquí, así que la ruta no se borra.
+ * No consulta la bandera, los códigos ni carga el agente.
+ */
+function SaludoCerrado({ idioma }: { idioma: IdiomaSaludo }) {
+  const tx = textosSaludoPorIdioma[idioma];
+  return (
+    <main lang={idioma} className="relative flex-1 bg-mundo-dark pb-32 text-white" data-demo-estado="cerrado">
+      <IdiomaDocumento idioma={idioma} />
+      <CieloEstrellas />
+      <div className="relative z-10 mx-auto flex max-w-xl flex-col px-4 pt-6">
+        <div className="flex items-center justify-between gap-4">
+          <Link href="/" className="inline-flex min-h-11 items-center" aria-label={tx.irAlSitio}>
+            <Image src="/logo-mundologico-blanco.png" alt="Mundo Lógico" width={160} height={36} className="h-8 w-auto" priority />
+          </Link>
+        </div>
+        <h1 className="mt-24 text-center text-3xl font-black leading-tight sm:text-4xl">{tx.cierre.titulo}</h1>
+        <p className="mb-8 mt-4 text-center text-lg text-white/80">{tx.cierre.texto}</p>
+        <a href={CALENDARIO_URL} target="_blank" rel="noopener noreferrer" data-cta="saludo-cierre-agendar" className={BOTON_PRIMARIO}>
+          {tx.agendar}
+        </a>
+      </div>
+    </main>
+  );
+}
+
 export default async function SaludoPage({ searchParams }: Props) {
   const query = await searchParams;
   const idioma = idiomaSaludo(primero(query.lang));
+  if (saludoCerrado()) return <SaludoCerrado idioma={idioma} />;
   const tx = textosSaludoPorIdioma[idioma];
   const generica = EMPRESA_GENERICA_POR_IDIOMA[idioma];
   const { codigo, empresa } = await empresaDe(primero(query.t));

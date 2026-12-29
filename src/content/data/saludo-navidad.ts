@@ -48,6 +48,13 @@ export const textosSaludo = {
     titulo: "El saludo no está disponible en este momento",
     texto: "Vuelve a intentarlo más tarde. Igual te deseamos una feliz Navidad y un próspero 2027.",
   },
+  /** Página de cierre: se muestra desde la fecha de src/lib/saludo-cierre.ts. */
+  cierre: {
+    metaTitulo: "Gracias por acompañarnos en 2026",
+    metaDescripcion: "El saludo de fin de año del equipo de Mundo Lógico ya terminó. Gracias por acompañarnos.",
+    titulo: "Gracias por acompañarnos en 2026",
+    texto: "Nuestro saludo de Navidad ya terminó. Te deseamos un gran 2027, y si quieres que conversemos, aquí estamos.",
+  },
   // [REVISAR LEGAL] Aviso corto bajo el botón (Ley 1581). Tocar el botón es la autorización:
   // conducta inequívoca (Decreto 1377 de 2013, art. 7), no casilla premarcada, que no vale como
   // autorización expresa. Cada clic queda registrado en Make con la versión del aviso.
@@ -98,6 +105,12 @@ export const textosSaludoEn: TextosSaludo = {
   desactivado: {
     titulo: "The greeting is not available right now",
     texto: "Please try again later. Either way, we wish you a Merry Christmas and a prosperous 2027.",
+  },
+  cierre: {
+    metaTitulo: "Thank you for being with us in 2026",
+    metaDescripcion: "The Mundo Lógico team's holiday greeting has ended. Thank you for being with us.",
+    titulo: "Thank you for being with us in 2026",
+    texto: "Our Christmas greeting has ended. We wish you a great 2027, and if you'd like to talk, we're here.",
   },
   // [REVISAR LEGAL] Mismo criterio que el aviso en español: tocar el botón es la autorización.
   aviso: {
