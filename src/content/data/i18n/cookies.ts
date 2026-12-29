@@ -29,7 +29,7 @@ export const cookies: Record<Idioma, TextosCookies> = {
     categorias: {
       analytics: {
         titulo: "Analítica",
-        desc: "Nos dicen qué páginas se visitan y cómo se usa el sitio, para mejorarlo. Google Analytics.",
+        desc: "Nos dicen qué páginas se visitan y cómo se usa el sitio, para mejorarlo. Google Analytics y, en algunas visitas, grabación de la navegación con Sentry (clics y recorrido, con los textos ocultos).",
       },
       marketing: {
         titulo: "Marketing",
@@ -37,11 +37,11 @@ export const cookies: Record<Idioma, TextosCookies> = {
       },
     },
     avisoAria: "Aviso de cookies",
-    compacto: "Usamos cookies de analítica.",
+    compacto: "Usamos cookies de analítica y, si aceptas, grabamos parte de la navegación.",
     privacidadCorta: "Privacidad",
     titulo: "Usamos cookies",
     texto:
-      "Usamos cookies de analítica para entender cómo se usa el sitio y mejorarlo. Las de marketing solo se activan si las aceptas. Puedes cambiar tu decisión cuando quieras desde el pie de página. Más detalles en la",
+      "Usamos cookies de analítica para entender cómo se usa el sitio y mejorarlo. Si las aceptas, en algunas visitas también grabamos la navegación (clics y recorrido, con los textos ocultos) para corregir fallas. Las de marketing solo se activan si las aceptas. Puedes cambiar tu decisión cuando quieras desde el pie de página. Más detalles en la",
     enlacePolitica: "política de privacidad",
     despuesEnlace: ".",
     necesarias: "Necesarias",
@@ -57,7 +57,7 @@ export const cookies: Record<Idioma, TextosCookies> = {
     categorias: {
       analytics: {
         titulo: "Analytics",
-        desc: "They tell us which pages are visited and how the site is used, so we can improve it. Google Analytics.",
+        desc: "They tell us which pages are visited and how the site is used, so we can improve it. Google Analytics and, on some visits, a recording of your navigation with Sentry (clicks and path, with text hidden).",
       },
       marketing: {
         titulo: "Marketing",
@@ -65,11 +65,11 @@ export const cookies: Record<Idioma, TextosCookies> = {
       },
     },
     avisoAria: "Cookie notice",
-    compacto: "We use analytics cookies.",
+    compacto: "We use analytics cookies and, if you accept, record some navigation.",
     privacidadCorta: "Privacy (Spanish)",
     titulo: "We use cookies",
     texto:
-      "We use analytics cookies to understand how the site is used and improve it. Marketing cookies are only turned on if you accept them. You can change your choice at any time from the footer. More details in the",
+      "We use analytics cookies to understand how the site is used and improve it. If you accept them, on some visits we also record your navigation (clicks and path, with text hidden) to fix errors. Marketing cookies are only turned on if you accept them. You can change your choice at any time from the footer. More details in the",
     enlacePolitica: "privacy policy",
     despuesEnlace: " (in Spanish).",
     necesarias: "Necessary",
