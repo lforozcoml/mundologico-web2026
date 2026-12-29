@@ -30,14 +30,14 @@ Dev server: `localhost:3000`.
 
 ## Deploy
 
-Hacer push **no publica a producción**. Cada push a `feat/secciones-home` genera un **Preview** en Vercel (protegido con login de Vercel). Producción se publica promoviendo ese Preview a mano:
+**Todo lo que entra a `main` se publica solo en `mundologico.com`** (verificado 2026-12-29: la fusión del PR 1 publicó en cerca de un minuto). `feat/secciones-home` es la rama de trabajo: cada push genera un **Preview** en Vercel (protegido con login de Vercel) y no toca producción.
 
-1. `git push origin feat/secciones-home` y esperar a que Vercel marque el commit como `success` en GitHub.
-2. Tomar la URL del Preview: `gh api repos/lforozcoml/mundologico-web2026/deployments --jq '.[0].id'` y luego `.../deployments/<id>/statuses`, campo `environment_url`. También aparece en el dashboard de Vercel.
-3. `vercel promote <url-del-preview> --scope federico-orozcos-projects --yes`
+1. Abrir el PR del cambio contra `feat/secciones-home`. GitHub corre las pruebas (`.github/workflows/pruebas.yml`).
+2. Fusionarlo y revisar el Preview. La URL aparece en el comentario de Vercel del PR y en el dashboard.
+3. Para publicar: PR de `feat/secciones-home` a `main`, con commit de merge (no squash, para que las ramas no diverjan) y pruebas en verde. No borrar `feat/secciones-home`.
 4. Verificar en vivo con `curl -s https://mundologico.com/productos` (canonical, título).
 
-`main` está desactualizada y no se usa para deploy. El conector MCP de Vercel no tiene permiso para listar deployments (403); usar el CLI o `gh`.
+No promover Previews a mano (`vercel promote`): `main` queda atrás y la siguiente fusión pisa lo publicado. Si algo sale mal, devolver con `vercel rollback <url-del-deployment-anterior> --scope federico-orozcos-projects`. El rollback apaga la publicación automática hasta el siguiente `vercel promote`.
 
 ## Tokens de marca
 
