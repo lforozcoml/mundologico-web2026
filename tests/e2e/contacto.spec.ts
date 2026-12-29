@@ -1,11 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { derivados, tarjetas, type Tarjeta } from "../../src/content/data/tarjeta";
-import { preparar } from "./support/contacto";
+import { simularTurnstile } from "./support/contacto";
 
 /** URL grabada en el primer tag NFC. No debe romperse nunca. */
 const URL_TAG_ORIGINAL = "/contacto?src=nfc";
 
 const BOTONES = ["Guardar contacto", "Llamar", "WhatsApp", "Visitar sitio web"] as const;
+
+// Si Turnstile no carga, la captura muestra un segundo enlace "WhatsApp" y las pruebas encuentran dos.
+test.beforeEach(({ page }) => simularTurnstile(page));
 
 async function revisarTarjeta(page: Page, t: Tarjeta) {
   const d = derivados(t);
@@ -87,8 +90,6 @@ test.describe("Tag NFC original", () => {
 for (const t of tarjetas) {
   test.describe(`Tarjeta ${t.slug}`, () => {
     test("carga con los 4 botones, enlaces y robots correctos", async ({ page }) => {
-      // Turnstile simulado: si el real no carga, la captura muestra un segundo enlace "WhatsApp".
-      await preparar(page);
       const res = await page.goto(`${derivados(t).ruta}?src=nfc`);
       expect(res?.status()).toBe(200);
       await revisarTarjeta(page, t);
